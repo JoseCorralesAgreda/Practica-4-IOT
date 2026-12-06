@@ -6,6 +6,7 @@
 #include <PubSubClient.h>
 #include <WiFiClientSecure.h>
 #include "LevelIndicator.h"
+#include "NetworkManager.h"
 #include "TelemetryQueue.h"
 
 class Ambientador {
@@ -21,6 +22,7 @@ class Ambientador {
   Preferences preferences;
   LevelIndicator level;
   TelemetryQueue telemetry;
+  NetworkManager network;
   const char* cycleOrigin = "edge";
   static constexpr uint32_t kDefaultCooldownSeconds = 5;  // Depuración.
   uint32_t cooldownSeconds = kDefaultCooldownSeconds;
