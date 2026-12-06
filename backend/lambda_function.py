@@ -1,11 +1,13 @@
 """Backend de una skill personalizada. Handler: lambda_function.lambda_handler."""
 
+import hashlib
 import json
 import logging
 import os
 import re
 import time
 from datetime import datetime, timezone
+from decimal import Decimal
 
 import boto3
 from botocore.exceptions import BotoCoreError, ClientError
@@ -17,11 +19,49 @@ LOGGER.setLevel(logging.INFO)
 class AmbientadorSkill:
     """Resuelve al usuario en DynamoDB y controla exclusivamente el Shadow clásico."""
 
-    def __init__(self, table, iot, shadow, skill_id):
+    def __init__(self, table, iot, shadow, skill_id, allow_legacy_binding=False):
         self.table = table
         self.iot = iot
         self.shadow = shadow
         self.skill_id = skill_id
+        self.allow_legacy_binding = allow_legacy_binding
+
+    def bind_code(self, user_id, value):
+        """El código identifica un permiso temporal, ligado a un usuario concreto."""
+        if not isinstance(value, str) or not re.fullmatch(r"[1-9][0-9]{7}", value):
+            return self.respond("Indica el código de ocho dígitos entregado por el administrador.")
+        key = "pair#" + hashlib.sha256(value.encode("ascii")).hexdigest()
+        grant = self.table.get_item(Key={"userId": key}, ConsistentRead=True).get("Item", {})
+        expires = grant.get("expiresAt", 0)
+        # DynamoDB devuelve Decimal: admitir un entero representable, nunca texto/bool.
+        valid_expiry = (
+            type(expires) in (int, Decimal)
+            and (not isinstance(expires, Decimal) or expires.is_finite())
+            and expires == int(expires)
+            and int(expires) > int(time.time())
+        )
+        thing = grant.get("thingName", "")
+        if (
+            grant.get("authorizedUserId") != user_id
+            or not valid_expiry
+            or not isinstance(thing, str)
+            or not re.fullmatch(r"(?:thing|ambientador-[A-Za-z0-9_-]{1,116})", thing)
+        ):
+            return self.respond("El código no está autorizado para tu cuenta o ya venció.")
+        try:
+            self.iot.describe_thing(thingName=thing)
+        except ClientError as error:
+            if error.response["Error"]["Code"] == "ResourceNotFoundException":
+                return self.respond("El objeto autorizado ya no existe; consulta al administrador.")
+            raise
+        self.table.put_item(
+            Item={
+                "userId": user_id,
+                "thingName": thing,
+                "fechaVinculacion": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            }
+        )
+        return self.respond("Vinculé tu ambientador a tu cuenta. Reemplaza el vínculo anterior.")
 
     @staticmethod
     def respond(text, end=False):
@@ -105,7 +145,9 @@ class AmbientadorSkill:
         binding = self.table.get_item(Key={"userId": user_id}, ConsistentRead=True).get("Item")
         if request.get("type") == "LaunchRequest":
             if not binding:
-                return self.respond("Bienvenido. Primero di: vincula mi ambientador con thing.")
+                return self.respond(
+                    "Bienvenido. Di: vincula con el código, seguido de ocho dígitos."
+                )
             return self.respond(
                 "Puedes activar el ambientador, consultar presencia o cambiar el modo automático."
             )
@@ -117,13 +159,17 @@ class AmbientadorSkill:
             return self.respond("Hasta luego.", end=True)
         if name in ("AMAZON.HelpIntent", "AMAZON.FallbackIntent"):
             return self.respond(
-                "Di vincula mi ambientador con thing; activa el ambientador; hay movimiento; "
+                "Di vincula con el código de ocho dígitos; activa el ambientador; hay movimiento; "
                 "cuál es el nivel de fragancia; de qué color está el led; "
                 "cuál es el estado del motor; activa o desactiva el modo automático; "
                 "cambia el intervalo a trescientos segundos; cuál es el intervalo; "
                 "o desvincula mi ambientador."
             )
+        if name == "VincularCodigoIntent":
+            return self.bind_code(user_id, intent.get("slots", {}).get("codigo", {}).get("value"))
         if name == "VincularIntent":
+            if not self.allow_legacy_binding:
+                return self.respond("Para vincular, di vincula con el código de ocho dígitos.")
             slot = intent.get("slots", {}).get("thingName", {})
             thing = slot.get("value", "").strip()
             for authority in slot.get("resolutions", {}).get("resolutionsPerAuthority", []):
@@ -159,7 +205,7 @@ class AmbientadorSkill:
             )
         if not binding:
             return self.respond(
-                "No tienes un objeto vinculado. Di: vincula mi ambientador con thing."
+                "No tienes un objeto vinculado. Di: vincula con el código de ocho dígitos."
             )
         thing = binding["thingName"]
         if name == "ActivarIntent":
@@ -276,6 +322,7 @@ def lambda_handler(event, context):
                     "iot-data", region_name=region, endpoint_url=os.environ["IOT_DATA_ENDPOINT"]
                 ),
                 os.environ["ALEXA_SKILL_ID"],
+                allow_legacy_binding=os.environ.get("ALLOW_LEGACY_BINDING", "false") == "true",
             )
         return _skill.handle(event)
     except (ClientError, BotoCoreError):

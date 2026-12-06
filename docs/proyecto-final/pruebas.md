@@ -16,3 +16,19 @@ No reutilizar los estados APROBADO del informe P4. Toda medición temporal final
 Para F07: compilar/cargar con secretos reales, abrir monitor 115200 y enviar `WIFI` con fin de línea. La red AP y contraseña se consultan privadamente. Verificar continuidad del ciclo servo mientras se guarda una contraseña incorrecta y mientras el portal expira. Registrar heap libre y estabilidad con TLS/portal. No fotografiar contraseñas.
 
 El entorno `compile-check` solo usa certificados ficticios y no debe cargarse. Un resultado de compilación no acredita los casos anteriores. Los valores son metas de aceptación, no resultados medidos.
+
+## Herramientas y formato
+
+`python -m scripts.analyze_evidence HISTORICO.json --serial SERIAL.txt` compara IDs únicos; una intersección vacía da **No verificado**, nunca aprobado. Recortar serial y exportación a la misma ventana física con reloj sincronizado, declarar tiempo de drenaje y auditar QUEUE_DROP. El ACK del Shadow no acredita almacenamiento.
+
+`python -m scripts.observe_storage --table TABLA --thing THING --aws-free-tier-verified` sondea lecturas consistentes. Iniciar antes del evento físico, con cola vacía; guardar cada salida y el reloj del ordenador sincronizado. Repetir diez veces. `latencyUpperBoundMs` usa la primera visibilidad observada, no el campo previo a PutItem. La herramienta heredada observa el primer evento posterior al inicio: aislar el evento y verificar su ID; no usarla para medir un evento arbitrario mezclado con otras publicaciones.
+
+`python -m scripts.analyze_measurements .local/mediciones.csv` resume por métrica y condición:
+
+```csv
+metric,condition,run,durationMs,physical,evidence
+```
+
+Métricas: `voice_to_servo`, `storage_visibility`, `reconnection`, `pir_to_servo`, `level_to_rgb`, `wifi_association`, `portal_operator`, `report_freshness`. `physical=true` y una referencia de evidencia son necesarios para contar una muestra. No incluir una fila ficticia para completar el mínimo. Repeticiones duplicadas, tiempos negativos o no finitos se rechazan. El grupo debe verificar las referencias y la medición; rellenar CSV no prueba que ocurrió físicamente.
+
+Para F08 cronometrar el mismo messageId en la primera lectura consistente y en la pantalla. Declarar intervalo de sondeo y error de reloj; primera visibilidad no es el instante exacto de PutItem. Cuando se use una cota, conservar también la última consulta que no contenía el registro y sus tiempos de inicio/fin. No usar `storedAtMs` como confirmación de escritura.
