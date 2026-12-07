@@ -49,7 +49,10 @@ def main():
     parser.add_argument("--table", required=True)
     parser.add_argument("--thing", required=True)
     parser.add_argument("--region", default="us-east-2")
+    parser.add_argument("--aws-free-tier-verified", action="store_true")
     args = parser.parse_args()
+    if not args.aws_free_tier_verified:
+        parser.error("Verificar elegibilidad y consumo antes de consultar AWS")
     table = boto3.resource("dynamodb", region_name=args.region).Table(args.table)
     print(json.dumps(observe(table, args.thing), indent=2))
 

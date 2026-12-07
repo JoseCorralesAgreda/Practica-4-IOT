@@ -18,7 +18,9 @@ def aws_error(code):
 class SkillTests(unittest.TestCase):
     def setUp(self):
         self.table, self.iot, self.shadow = Mock(), Mock(), Mock()
-        self.skill = AmbientadorSkill(self.table, self.iot, self.shadow, "skill-test")
+        self.skill = AmbientadorSkill(
+            self.table, self.iot, self.shadow, "skill-test", allow_legacy_binding=True
+        )
         self.table.get_item.return_value = {"Item": {"thingName": "thing"}}
         self.document = {
             "version": 7,

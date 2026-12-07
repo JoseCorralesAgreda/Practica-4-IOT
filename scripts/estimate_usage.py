@@ -2,6 +2,29 @@
 
 import argparse
 import json
+import math
+
+
+def report_usage(
+    session_minutes=30, refresh_seconds=30, pages_per_refresh=10, bytes_per_page=10240, things=1
+):
+    """Modelo local de lecturas eventuales; no consulta precios ni saldo AWS."""
+    if any(
+        type(v) is not int or v <= 0
+        for v in (session_minutes, refresh_seconds, pages_per_refresh, bytes_per_page, things)
+    ):
+        raise ValueError("Parámetros de reportes deben ser enteros positivos")
+    refreshes = math.ceil(session_minutes * 60 / refresh_seconds)
+    queries = refreshes * pages_per_refresh * things
+    units = queries * max(0.5, math.ceil(bytes_per_page / 4096) / 2)
+    return {
+        "refreshes": refreshes,
+        "queries": queries,
+        "eventualReadUnits": units,
+        "averageRCU": units / (session_minutes * 60),
+        "note": "Incluir consultas sin reloj y reintentos; las lecturas consistentes "
+        "de medición consumen el doble. Verificar cuota agregada real.",
+    }
 
 
 def estimate(
@@ -37,6 +60,7 @@ def estimate(
         "historyCapacityRCU": 1,
         "historyCapacityWCU": 5,
         "historyBytesAt7DaysAnd2Kb": round(records * 2048 * 7 / days),
+        "reportSessionExample": report_usage(),
         "note": "Sumar recursos existentes, reintentos, lecturas paginadas y logs. Comparar con la oferta real de la cuenta.",
     }
 
