@@ -56,6 +56,10 @@ def summarize(items, published=None):
                 if published
                 else None,
                 "missingIds": sorted(published - ids),
+                "matchedIds": sorted(published & ids),
+                "outsideSerialIds": sorted(ids - published),
+                "integrityStatus": "No verificado" if not published or not published & ids
+                else "Cotejo calculado; comprobar ventana física y duración",
             }
         )
     return result

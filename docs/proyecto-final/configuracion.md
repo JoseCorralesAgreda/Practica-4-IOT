@@ -20,3 +20,34 @@ El entorno `pio run -d firmware -e compile-check` compila con plantillas fictici
 ## Conservación de documentos
 
 Se restauraron `docs/informe.md`, `docs/configuracion.md`, `docs/pruebas.md` y `docs/defensa.md` byte por byte desde `a30706d`; son documentos históricos de P3. El informe entregado de P4 no se sobrescribe. Las correcciones de cumplimiento se registran en [observaciones](observaciones.md).
+
+## Preparar la vinculación por código
+
+1. Identificar privadamente el `context.System.user.userId` real de cada cuenta de prueba y el Thing asignado. No registrar el cuerpo completo de peticiones ni publicar los identificadores personales.
+2. Crear `.local/pairing-request.json` con `authorizedUserId` y `thingName`. Ejecutar `python -m scripts.prepare_pairing .local/pairing-request.json`.
+3. El generador deja un archivo privado en `.local/pairing/` con el código y el objeto `item`. No lo imprime ni escribe AWS. Tras verificar elegibilidad/consumo y con autorización para cambios remotos, el administrador guarda **solo `item`** en la tabla existente de vinculaciones, con condición `attribute_not_exists(userId)` para no reemplazar un permiso existente si hubiera colisión. Si falla esa condición, generar otro código. El código se entrega privadamente a la cuenta autorizada y vence en una hora.
+4. Empaquetar con `python scripts/prepare_deployment.py`; preparar las variables desde `backend/environment.example.json` e IAM desde `infra/lambda-role-policy.template.json`, sustituyendo región/cuenta/nombres. Conservar disparador ASK restringido a la skill. No subir las plantillas con `REEMPLAZAR` sin resolver.
+5. Importar/build del modelo es-ES y actualizar backend con el paquete, bajo autorización de despliegue. Probar en Test con dos cuentas. Las invocaciones directas de Lambda no sustituyen esa prueba.
+
+Ninguno de esos cambios remotos se ejecutó en la implementación local. Los vínculos guardados siguen siendo válidos y todos los comandos resuelven al usuario en cada solicitud.
+
+## Exportador de reportes
+
+Desde la raíz, con `.venv` y dependencias de `backend/requirements-dev.txt` instaladas:
+
+```powershell
+# Procesar un JSON ya exportado, sin tocar AWS. Indicar fechas de esa sesión.
+.venv/Scripts/python.exe -m scripts.export_reports --input .local/history.json --thing thing --start 2026-12-05T10:00:00-04:00 --end 2026-12-05T10:30:00-04:00 --provenance unverified
+```
+
+Para datos remotos, copiar `reports/config.example.json` a `reports/config.local.json`, completar tabla/región/Things y configurar una identidad local temporal con la política `infra/reports-read-policy.template.json`. Verificar la oferta, vencimiento, uso agregado actual y estimación con `python scripts/estimate_usage.py`. El indicador siguiente **declara una comprobación humana, no consulta ni garantiza gratuidad**:
+
+```powershell
+.venv/Scripts/python.exe -m scripts.export_reports --config reports/config.local.json --minutes 15 --refresh 30 --provenance physical --aws-free-tier-verified
+```
+
+Usar `physical` solo con el ESP32 y una sesión identificable; dejar `unverified` si no existe evidencia. El modo local también excluye TTL vencido; los archivos de P4 de noviembre ya no son muestras operativas actuales. No modificar sus fechas para hacerlos pasar por datos nuevos.
+
+El exportador crea `reports/web/data/snapshot.json` y `status.json`, ignorados por Git. Para capturas y datasets de entrega, copiar explícitamente los archivos sanitizados a `evidencias/proyecto-final/` con fecha/versión/procedencia. Detener con Ctrl+C al acabar; no dejar polling permanente.
+
+La ejecución remota está pendiente: no se consultó consumo actual ni se activaron recursos durante este trabajo. Si no puede verificarse elegibilidad, utilizar únicamente entrada local y declarar RF17/F08 remoto No verificado.

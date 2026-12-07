@@ -9,3 +9,11 @@
 - No se cargó firmware ni se accedió a AWS/Alexa. Portal, memoria dinámica, mecanismos, reconexión y todas las métricas físicas: **No verificados**.
 
 Estos resultados no son el informe final ni reemplazan los ensayos F01–F08.
+
+## Parte 2 — datos y vinculación
+
+- 60 tests Python satisfactorios: incluye autorización por código, expiración/aislamiento, paginación vacía, presupuestos, TTL, lista blanca, escritura atómica y mínimo de diez repeticiones temporales.
+- Ruff: sin incidencias en backend, scripts, reports y tests.
+- Paquete Alexa y plantilla generados localmente; cfn-lint sin errores sobre la plantilla preparada. Sin despliegue.
+- Políticas nuevas son plantillas; el presupuesto estimado no verifica la elegibilidad actual de AWS.
+- Dos cuentas Alexa reales, fila de permiso en AWS, extracción de datos del ESP32 y medidas de visibilidad: **No verificados**.

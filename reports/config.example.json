@@ -1,0 +1,6 @@
+{
+  "region": "us-east-2",
+  "table": "REEMPLAZAR_TABLA_HISTORICO",
+  "things": ["thing"],
+  "limits": {"pages": 100, "records": 5000, "read_units": 20, "seconds": 25, "units_per_second": 1}
+}
