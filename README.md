@@ -1,4 +1,4 @@
-# Ambientador inteligente — Práctica 4
+# Ambientador inteligente — Proyecto Final
 
 Extensión del proyecto de la Práctica 3: ESP32 DOIT DEVKIT V1, PIR HC-SR501 y servo SG90, con **XKC-Y23A-NPN** y **RGB de cátodo común**. El LED se muestra verde con líquido a la altura del sensor y rojo con nivel bajo. **El aviso nunca bloquea la dosificación automática ni por voz.**
 
@@ -8,7 +8,7 @@ Alexa conserva la vinculación de cada usuario con su Thing. Todos los comandos 
 
 ## Documentación vigente
 
-- Proyecto Final en desarrollo: [configuración y portal WiFi](docs/proyecto-final/configuracion.md), [diseño](docs/proyecto-final/diseno.md), [pruebas](docs/proyecto-final/pruebas.md) y [atención de observaciones P4](docs/proyecto-final/observaciones.md). Las evidencias P4 siguientes son históricas y no certifican la versión final.
+- Proyecto Final: [configuración y portal WiFi](docs/proyecto-final/configuracion.md), [dashboard y cálculos](docs/proyecto-final/reportes.md), [contratos](docs/proyecto-final/contratos.md), [diseño](docs/proyecto-final/diseno.md), [pruebas](docs/proyecto-final/pruebas.md), [trazabilidad RF1–RF19](docs/proyecto-final/trazabilidad.md), [defensa](docs/proyecto-final/defensa.md) y [observaciones P4](docs/proyecto-final/observaciones.md). Las evidencias P4 siguientes son históricas y no certifican la versión final.
 
 - [Informe técnico de la Práctica 4](docs/practica4/informe.md): desarrollo según rúbrica, resultados, circuito, diagramas, anexos y videos de evidencia.
 - [Guía de ejecución de pruebas](docs/practica4/guia-ejecucion-pruebas.md) y [guía de defensa](docs/practica4/defensa.md).
@@ -28,7 +28,7 @@ El [informe de la Práctica 3](docs/informe.md) y sus guías se conservan como a
 
 ## Uso
 
-1. Vincular: «vincula mi ambientador con thing».
+1. Vincular en la versión final: «vincula con el código 12345678» (ejemplo ficticio; solicitar el código privado autorizado). Los vínculos existentes se conservan; nuevas altas por nombre quedan desactivadas por defecto. El modelo y backend finales requieren actualización remota, aún pendiente.
 2. Dosificar: «activa el ambientador»; ciclo 0° → 180° → 0°, 700 ms por fase.
 3. Control local: «activa el modo automático». Un nuevo flanco PIR dispara una dosis si el motor está libre y transcurrió el intervalo; no dosifica repetidamente por mantener el PIR alto.
 4. Configurar: «cambia el intervalo a cinco segundos»; valores enteros de 5 a 86400 s. El valor inicial de depuración es 5 s; un intervalo ya guardado en la placa o presente en `desired` tiene prioridad. Para ajustarlo en una placa existente, usar la orden anterior y consultar el intervalo aplicado.
@@ -37,16 +37,21 @@ El [informe de la Práctica 3](docs/informe.md) y sus guías se conservan como a
 
 ## Verificación local
 
+El firmware tiene un entorno `compile-check` con secretos ficticios; no debe cargarse en placa. El entorno real requiere archivos locales ignorados y no sobrescribe `secrets.h`.
+
 ```powershell
 python -m venv .venv
 ./.venv/Scripts/python.exe -m pip install -r backend/requirements-dev.txt platformio
 ./.venv/Scripts/python.exe -B -m unittest discover -s tests -v
-./.venv/Scripts/python.exe -m ruff check backend scripts tests
-./.venv/Scripts/python.exe -m platformio run -d firmware
+./.venv/Scripts/python.exe -m ruff check backend scripts reports tests
+./.venv/Scripts/python.exe -m platformio run -d firmware -e compile-check
+node --test tests/test_dashboard.mjs
 ./.venv/Scripts/python.exe scripts/prepare_deployment.py
 ./.venv/Scripts/cfn-lint.exe .local/deployment/practica4-stack.json
 ./.venv/Scripts/python.exe scripts/estimate_usage.py
 ```
+
+Dashboard: preparar una exportación siguiendo [la guía](docs/proyecto-final/configuracion.md#exportador-de-reportes), ejecutar `python -m scripts.serve_reports` y abrir `http://127.0.0.1:8765`. El navegador no consulta AWS ni escribe en el Shadow. No se incluyen datos de demostración como resultados físicos. La compilación, tests y navegador se registran en [verificación local](evidencias/proyecto-final/verificacion-local.md); integración hardware/AWS/Alexa y métricas finales permanecen pendientes. No se generó un informe final nuevo.
 
 Si no existe `firmware/include/secrets.h`, copiar `secrets.example.h` a ese nombre y completar localmente. **Nunca sobrescribir un archivo de secretos existente ni publicarlo.** No subir firmware compilado: contiene las credenciales incorporadas.
 
