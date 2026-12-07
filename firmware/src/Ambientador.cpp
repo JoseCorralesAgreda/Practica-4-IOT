@@ -7,7 +7,11 @@
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <time.h>
+#ifdef AMBIENTADOR_COMPILE_CHECK
+#include "secrets.example.h"
+#else
 #include "secrets.h"
+#endif
 
 // ESP32 clásico. Confirmar placa y calibrar sin conectar una carga mecánica.
 constexpr int PIR_PIN = 27;
@@ -49,9 +53,7 @@ void Ambientador::begin() {
     mqtt.setCallback([this](char* name, byte* payload, unsigned int length) {
       onMessage(String(name), payload, length);
     });
-    WiFi.mode(WIFI_STA);
-    WiFi.setAutoReconnect(true);
-    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+    if (!network.begin()) Serial.println("NETWORK_ERROR: no se pudo crear la tarea de red");
     configTime(0, 0, "pool.ntp.org", "time.google.com");
     Serial.println("Inicio; PIR en estabilización durante 60 s.");
   }
@@ -59,6 +61,7 @@ void Ambientador::begin() {
 void Ambientador::tick() {
     uint32_t now = millis();
     updateServo(now);
+    network.tick();
     const String previousColor = level.color();
     if (level.update(now)) capture("rgb", previousColor.c_str(), level.color());
     updateSensor(now);
@@ -66,24 +69,24 @@ void Ambientador::tick() {
     // No iniciar conexiones TLS bloqueantes durante un ciclo mecánico.
     if (phase == "idle") connect(now);
     // Durante el ciclo, evitar también lecturas MQTT potencialmente bloqueantes.
-    if (mqtt.connected() && phase == "idle") {
+    if (network.ready() && mqtt.connected() && phase == "idle") {
       mqtt.loop();
       if (!synchronized && now - lastGet >= RETRY_MS) requestShadow();
       // Un callback MQTT puede haber iniciado un ciclo durante loop().
       if (synchronized && phase == "idle") telemetry.publish(mqtt, topic, now);
     }
-    delay(5);
   }
 
 void Ambientador::connect(uint32_t now) {
+    if (!network.ready()) {
+      synchronized = false;
+      if (mqtt.connected()) mqtt.disconnect();
+      return;
+    }
     if (mqtt.connected()) return;
     synchronized = false;
     if (now - lastConnect < RETRY_MS) return;
     lastConnect = now;
-    if (WiFi.status() != WL_CONNECTED) {
-      WiFi.reconnect();
-      return;
-    }
     // Validar fechas del certificado TLS requiere reloj sincronizado.
     if (time(nullptr) < 1700000000) return;
     if (!mqtt.connect(THING_NAME)) {
@@ -240,7 +243,7 @@ void Ambientador::updateServo(uint32_t now) {
       Serial.printf("Servo: ciclo terminado, angulo ordenado=%d grados; LED apagado\n", REST_ANGLE);
       cycles++;
       capture("servo", "returning", "idle", cycleOrigin);
-      if (mqtt.connected()) requestShadow();
+      if (network.ready() && mqtt.connected()) requestShadow();
     }
     dirty = true;
   }
