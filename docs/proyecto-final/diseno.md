@@ -37,3 +37,62 @@ Durante portal y desconexión se conservan PIR, servo, nivel/RGB y cola RAM limi
 Se mantienen los [diagramas eléctricos, bloques y secuencias P4](../practica4/diseno.md); la única interacción local nueva es el USB existente. No se introducen conexiones ni supuestos eléctricos adicionales.
 
 Referencia de implementación: [WiFiManager 2.0.17](https://github.com/tzapu/WiFiManager/tree/v2.0.17). La interfaz y los plazos se documentan en [configuración](configuracion.md).
+
+## Arquitectura de datos y reportes
+
+```mermaid
+flowchart LR
+  USB[USB: WIFI] --> Red[NetworkManager / portal]
+  Red --- ESP[ESP32: control Edge]
+  ESP -->|reported| SH[Shadow]
+  SH -->|desired| ESP
+  A[Alexa Test] --> L[Lambda skill]
+  L --> V[(Vinculaciones y permisos por código)]
+  L -->|consulta / desired| SH
+  SH --> R[IoT Rule: token igual a messageId]
+  R --> S[Lambda almacenamiento]
+  S --> D[(DynamoDB histórico)]
+  D -->|Query únicamente| E[Exportador Python local]
+  E --> J[Snapshot y estado atómicos]
+  J --> W[Servidor localhost de lectura]
+  W --> UI[Dashboard: Thing y fechas]
+```
+
+Los contratos Shadow, reglas y circuito no cambian. Los parámetros de acceso y permisos de reportes están en [contratos](contratos.md). El diseño visual implementado y las decisiones analíticas están en [reportes](reportes.md).
+
+```mermaid
+sequenceDiagram
+  actor U as Usuario autorizado
+  participant A as Alexa
+  participant L as Lambda skill
+  participant V as Tabla vinculaciones
+  participant I as IoT Core
+  U->>A: Vincula con el código
+  A->>L: codigo + context.System.user.userId
+  L->>V: GetItem consistente(pair#hash)
+  V-->>L: Thing, cuenta autorizada, vencimiento
+  L->>L: Validar formato, cuenta y vigencia
+  L->>I: DescribeThing autorizado
+  L->>V: PutItem del vínculo por userId real
+  L-->>A: Confirmar vínculo
+  Note over L,I: Las órdenes posteriores modifican solo desired
+```
+
+```mermaid
+sequenceDiagram
+  participant ESP as ESP32
+  participant S as Shadow + regla
+  participant DB as Lambda + DynamoDB
+  participant E as Exportador
+  participant B as Navegador
+  ESP->>S: reported con messageId
+  S-->>ESP: ACK Shadow (no confirma DynamoDB)
+  S->>DB: Validar y PutItem condicional
+  E->>DB: Query por Thing/fechas, todas las páginas
+  DB-->>E: Registros y capacidad consumida
+  E->>E: Validar, excluir TTL, deduplicar, guardar JSON atómico
+  B->>E: Leer snapshot por servidor local cada 5 s
+  B->>B: Filtrar, calcular e identificar primera aparición por ID
+```
+
+No se realiza control en nube adicional: las decisiones históricas orientan al usuario en el dashboard. Las razones y alternativas se analizan en reportes; no se afirma que un sondeo local constituye un servicio permanente de alertas.

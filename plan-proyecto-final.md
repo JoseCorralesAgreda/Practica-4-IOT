@@ -2,7 +2,9 @@
 
 Fecha de revisión: 5 de diciembre de 2026. Entrega exigida: 10 de diciembre de 2026, 17:45.
 
-Este documento es una propuesta de trabajo y diseño, no el informe final ni una certificación de funcionamiento. La consigna encontrada es [Proyecto_final.md](../Proyecto_final.md), aunque en la solicitud se la denomina `proyect_final.md`. Se conserva el alcance de [AGENTS.md](../AGENTS.md) y la continuidad de [Práctica_4.md](../Práctica_4.md). No se cambian firmware, infraestructura ni evidencias históricas con esta propuesta.
+Este documento conserva la propuesta inicial de trabajo y diseño, no es el informe final ni una certificación de funcionamiento. Se elaboró a partir de `Proyecto_final.md` leído en el espacio de trabajo anterior. Se conserva el alcance de [AGENTS.md](AGENTS.md) y la continuidad de [Práctica_4.md](Práctica_4.md).
+
+**Actualización de implementación:** el grupo confirmó esta copia como la versión entregada P4 y autorizó tres commits. El estado vigente está en [configuración](docs/proyecto-final/configuracion.md), [contratos](docs/proyecto-final/contratos.md), [pruebas](docs/proyecto-final/pruebas.md) y [observaciones docentes](docs/proyecto-final/observaciones.md). Se mantiene el hardware y la reapertura del portal se realiza por USB (`WIFI`), sin añadir pulsador. El diagnóstico y calendario siguientes son históricos del plan, no resultados actuales.
 
 ## 1. Diagnóstico y prioridad
 
@@ -13,9 +15,9 @@ Este documento es una propuesta de trabajo y diseño, no el informe final ni una
 | Firmware | `Ambientador`, `LevelIndicator`, `TelemetryQueue`; servo por estados, PIR, nivel y RGB, persistencia y Shadow | `Ambientador::begin()` usa `WiFi.begin(WIFI_SSID, WIFI_PASSWORD)`; no hay WiFiManager ni reapertura del portal |
 | Alexa | Backend, modelo es-ES y tests; vínculo por usuario, consultas, activación, modo e intervalo | Importación/build/Test del modelo y comandos sobre la versión física final sin acreditar; revisar sincronía del backend remoto con el ajuste local rojo/5 s |
 | Histórico | Lambda de almacenamiento, SQL, plantilla, IDs y deduplicación | Evidencia del 23/11 acredita un recorrido sintético; faltan muestras físicas y verificación de la configuración efectiva actual |
-| Reportes | [Mockups](practica4/reportes.html) con filtros ilustrativos y datos ficticios | Implementar filtros, consultas, agregaciones, actualización y capturas reales |
+| Reportes | [Mockups](docs/practica4/reportes.html) con filtros ilustrativos y datos ficticios | Implementar filtros, consultas, agregaciones, actualización y capturas reales |
 | Herramientas de evidencia | `observe_storage.py` y `analyze_evidence.py` | No son un dashboard ni un flujo completo RF18; extender mediciones y trazabilidad por registro |
-| Validación | [Estado P4](../evidencias/practica4/estado.md) registra 43 tests y compilación anteriores | M01–M06 siguen pendientes; repetir pruebas sobre la versión final. Los resultados anteriores no se ejecutaron nuevamente en esta revisión |
+| Validación | [Estado P4](evidencias/practica4/estado.md) registra 43 tests y compilación anteriores | M01–M06 siguen pendientes en el diagnóstico original; repetir pruebas sobre la versión final. Los resultados anteriores no se ejecutaron nuevamente durante esa revisión |
 | Construcción | Esquema P4 y fotografías históricas del ESP32/servo | No hay evidencia suficiente de carcasa/soporte final, nivel/RGB calibrados y montaje completo estable |
 | RF19 | No se identificó una tabla de observaciones docentes en los archivos revisados | Obtener la devolución real; no sustituirla por hallazgos de esta revisión |
 | Informe y defensa | Informe P3 y documentación de estudio P4 | Preparar evidencia nueva, defensa de todos los módulos y después un informe final propio |
