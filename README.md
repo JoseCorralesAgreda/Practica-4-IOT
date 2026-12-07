@@ -8,6 +8,8 @@ Alexa conserva la vinculación de cada usuario con su Thing. Todos los comandos 
 
 ## Documentación vigente
 
+- Proyecto Final en desarrollo: [configuración y portal WiFi](docs/proyecto-final/configuracion.md), [diseño](docs/proyecto-final/diseno.md), [pruebas](docs/proyecto-final/pruebas.md) y [atención de observaciones P4](docs/proyecto-final/observaciones.md). Las evidencias P4 siguientes son históricas y no certifican la versión final.
+
 - [Informe técnico de la Práctica 4](docs/practica4/informe.md): desarrollo según rúbrica, resultados, circuito, diagramas, anexos y videos de evidencia.
 - [Guía de ejecución de pruebas](docs/practica4/guia-ejecucion-pruebas.md) y [guía de defensa](docs/practica4/defensa.md).
 
@@ -20,7 +22,7 @@ Alexa conserva la vinculación de cada usuario con su Thing. Todos los comandos 
 - [Mockups de reportes](docs/practica4/reportes.html): abrir en un navegador; datos ficticios y sin conexión a AWS.
 - [Estado verificable](evidencias/practica4/estado.md): comprobaciones y resultados de la práctica.
 
-El informe de la Práctica 3 y sus guías constan en el historial Git (por ejemplo, `git show HEAD:docs/informe.md`). La Práctica 4 dispone de un informe técnico completo, con sus pruebas manuales y evidencias audiovisuales anexas.
+El [informe de la Práctica 3](docs/informe.md) y sus guías se conservan como archivos históricos restaurados desde Git. La Práctica 4 dispone de su informe entregado y sus evidencias; las observaciones docentes se atienden por separado en la documentación del Proyecto Final.
 
 **Registro AWS y evidencias del 24 de noviembre de 2026:** histórico desplegado, regla habilitada en `us-east-2`, Lambda Alexa actualizada, fotos físicas, nueve capturas Alexa, serial, CSV y dos videos. Consultar el [estado consolidado](evidencias/practica4/estado.md) y el [informe final](docs/practica4/informe.md).
 
