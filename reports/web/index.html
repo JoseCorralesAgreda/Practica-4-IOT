@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Ambientador · Reposición y uso</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">a.</span><span>AMBIENTADOR<br><small>Observatorio de uso</small></span></div>
+    <span class="read-only">Solo lectura · Datos locales</span>
+  </header>
+  <main>
+    <div class="intro"><div><p class="eyebrow">REPOSICIÓN / OPERACIÓN</p><h1>Lo que ocurre,<br>antes de decidir.</h1><p class="subtitle">Nivel de fragancia, ciclos y calidad de los datos de tu dispositivo.</p></div><div class="update"><span class="dot" aria-hidden="true"></span><strong id="updated">Esperando datos</strong><span>Zona horaria: America/La_Paz (UTC−4)</span><span id="source">Procedencia no verificada</span></div></div>
+    <p id="notice" class="notice" role="status" aria-live="polite">Carga una exportación para comenzar. No se incluyen datos de demostración.</p>
+    <form id="filters" class="filters">
+      <label>Dispositivo<select id="thing" required disabled><option value="">Sin datos</option></select></label>
+      <label>Desde<input id="start" type="datetime-local" step="1" required disabled></label>
+      <label>Hasta<input id="end" type="datetime-local" step="1" required disabled></label>
+      <button type="submit" id="apply" disabled>Aplicar filtros</button>
+      <button type="button" id="latest" class="secondary" disabled>Última ventana</button>
+    </form>
+    <p id="range" class="caption">Los filtros actúan sobre la ventana exportada. Para otras fechas, ejecutar una nueva exportación.</p>
+    <section aria-labelledby="level-title">
+      <div class="section-heading"><div><p class="eyebrow">01 / REPOSICIÓN</p><h2 id="level-title">Estado del nivel</h2></div><span id="period-label" class="tag">Último dato del período</span></div>
+      <div class="cards">
+        <article class="card primary"><span class="label">Lectura puntual</span><strong id="level">Sin datos</strong><p id="level-detail">El sensor detecta líquido a su altura; no mide un porcentaje.</p></article>
+        <article class="card"><span class="label">Antigüedad de la lectura</span><strong id="age">—</strong><p id="age-detail">Respecto al momento actual.</p></article>
+        <article class="card"><span class="label">Descensos detectados</span><strong id="descents">—</strong><p>Transiciones de verde a rojo. Los arranques en rojo se cuentan aparte.</p></article>
+      </div>
+      <div class="panel"><h3>Cronología del nivel</h3><div id="timeline" class="timeline" role="img" aria-label="Sin datos de nivel"></div><div class="legend"><span class="legend-green">Suficiente</span><span class="legend-red">Bajo</span><span class="legend-gray">Sin cobertura</span></div><p id="level-decision" class="decision">Sin una lectura reciente no se puede decidir si es necesario reponer.</p></div>
+    </section>
+    <section aria-labelledby="cycles-title">
+      <div class="section-heading"><div><p class="eyebrow">02 / OPERACIÓN</p><h2 id="cycles-title">Ciclos terminados</h2></div><span class="tag">Fases aplicadas, no volumen medido</span></div>
+      <div class="cards four">
+        <article class="card"><span class="label">Total del período</span><strong id="cycles">—</strong><p>Un ciclo termina al volver a reposo.</p></article>
+        <article class="card"><span class="label">Automático / Edge</span><strong id="edge">—</strong><p>Activaciones locales por movimiento.</p></article>
+        <article class="card"><span class="label">Por voz</span><strong id="voice">—</strong><p>Solicitudes realizadas con Alexa.</p></article>
+        <article class="card"><span class="label">Configuración aplicada</span><strong id="mode" class="compact">—</strong><p id="interval">Sin intervalo confirmado.</p></article>
+      </div>
+      <div class="panel"><h3>Distribución horaria por origen</h3><div id="chart" class="chart" role="img" aria-label="Sin datos de ciclos"></div><p class="decision">Compara ventanas equivalentes antes de cambiar el intervalo por Alexa. Más ciclos no indican necesariamente mayor consumo de fragancia.</p></div>
+    </section>
+    <section class="quality" aria-labelledby="quality-title">
+      <div class="section-heading"><div><p class="eyebrow">03 / CONFIABILIDAD</p><h2 id="quality-title">Antes de interpretar los números</h2></div></div>
+      <ul id="quality-list"><li>No hay una exportación disponible.</li></ul>
+      <p>El aviso de nivel bajo nunca bloquea dosis. Una vuelta a verde puede ser una reposición; no la confirma. El servo no tiene realimentación de posición.</p>
+    </section>
+    <section aria-labelledby="events-title">
+      <div class="section-heading"><div><p class="eyebrow">REGISTRO</p><h2 id="events-title">Eventos del período</h2></div><button id="download" class="secondary" type="button" disabled>Descargar JSON filtrado</button></div>
+      <div class="table-scroll"><table><thead><tr><th>Hora local</th><th>Actuador</th><th>Transición</th><th>Origen</th><th>Identificador</th></tr></thead><tbody id="events"><tr><td colspan="5">Sin datos.</td></tr></tbody></table></div>
+      <div class="pagination"><button id="prev" class="secondary" disabled>Anterior</button><span id="page">Página 0 de 0</span><button id="next" class="secondary" disabled>Siguiente</button></div>
+    </section>
+  </main>
+  <footer>Proyecto Final · Sistema IoT · El navegador no contiene credenciales AWS ni controla el dispositivo.</footer>
+</body>
+</html>
