@@ -1,6 +1,6 @@
 # Configuración del Proyecto Final
 
-Esta guía describe código local. No certifica carga del ESP32, conexión AWS ni pruebas físicas.
+La configuración AWS fue actualizada y verificada el 6 de diciembre: consultar [despliegue y pendientes](despliegue-aws.md). Esta guía no certifica carga del ESP32 ni pruebas físicas.
 
 ## Firmware y portal (RF16)
 
@@ -29,7 +29,7 @@ Se restauraron `docs/informe.md`, `docs/configuracion.md`, `docs/pruebas.md` y `
 4. Empaquetar con `python scripts/prepare_deployment.py`; preparar las variables desde `backend/environment.example.json` e IAM desde `infra/lambda-role-policy.template.json`, sustituyendo región/cuenta/nombres. Conservar disparador ASK restringido a la skill. No subir las plantillas con `REEMPLAZAR` sin resolver.
 5. Importar/build del modelo es-ES y actualizar backend con el paquete, bajo autorización de despliegue. Probar en Test con dos cuentas. Las invocaciones directas de Lambda no sustituyen esa prueba.
 
-Ninguno de esos cambios remotos se ejecutó en la implementación local. Los vínculos guardados siguen siendo válidos y todos los comandos resuelven al usuario en cada solicitud.
+El backend remoto ya fue actualizado con vinculación por código. Quedan pendientes la importación/build del modelo en Alexa y las pruebas con cuentas reales. Los vínculos guardados siguen siendo válidos y todos los comandos resuelven al usuario en cada solicitud.
 
 ## Exportador de reportes
 
@@ -50,4 +50,4 @@ Usar `physical` solo con el ESP32 y una sesión identificable; dejar `unverified
 
 El exportador crea `reports/web/data/snapshot.json` y `status.json`, ignorados por Git. Para capturas y datasets de entrega, copiar explícitamente los archivos sanitizados a `evidencias/proyecto-final/` con fecha/versión/procedencia. Detener con Ctrl+C al acabar; no dejar polling permanente.
 
-La ejecución remota está pendiente: no se consultó consumo actual ni se activaron recursos durante este trabajo. Si no puede verificarse elegibilidad, utilizar únicamente entrada local y declarar RF17/F08 remoto No verificado.
+El 6 de diciembre se verificaron plan/consumo y una consulta remota acotada del exportador (cero filas recientes, 1 RCU). Véase [evidencia y límites](despliegue-aws.md). Si una comprobación futura no puede verificar elegibilidad, utilizar únicamente entrada local.

@@ -1,6 +1,6 @@
 # Pruebas del Proyecto Final
 
-No reutilizar los estados APROBADO del informe P4. Toda medición temporal final requiere al menos diez repeticiones válidas, media y máximo. Registrar errores, condiciones, versión, UTC, Thing e identificadores. Hardware, AWS y Alexa permanecen **No verificados** hasta adjuntar evidencia nueva.
+No reutilizar los estados APROBADO del informe P4. Toda medición temporal final requiere al menos diez repeticiones válidas, media y máximo. Registrar errores, condiciones, versión, UTC, Thing e identificadores. La [verificación AWS del 6 de diciembre](despliegue-aws.md) acredita configuración y recorrido sintético, no hardware ni interacción de voz. Esas validaciones y las métricas físicas permanecen **No verificadas**.
 
 | Caso | Procedimiento fundamental | Criterio/evidencia |
 |---|---|---|

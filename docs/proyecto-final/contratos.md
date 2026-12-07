@@ -2,6 +2,8 @@
 
 ## Control y almacenamiento conservados
 
+Estado remoto: el backend y almacenamiento se actualizaron el 6 de diciembre; véase [configuración aplicada](despliegue-aws.md). El contrato no cambió. El modelo Alexa final sigue pendiente de importación/build.
+
 Se conserva el [Shadow v4 y modelo histórico P4](../practica4/contratos.md): Alexa escribe solo `desired`; el dispositivo informa observaciones o fases aplicadas en `reported`. El servo no mide posición ni mililitros. Lambda almacenamiento no controla actuadores. Los nuevos reportes no tienen permiso de escribir tablas o Shadow.
 
 Las consultas `ConsultarNivelIntent` y `ConsultarLedIntent` exigen `sampledAt` reciente (180 s), `levelReady` y `lowLevel` booleano. El nivel es puntual; rojo no bloquea dosis. `CambiarIntervaloIntent` valida entero de 5–86400 s y escribe `desired.cooldownSeconds` con versión del Shadow. `ConsultarIntervaloIntent` usa el valor aplicado en `reported`, nunca la orden pendiente. Modo y activación conservan concurrencia y deduplicación. Las pruebas del backend cubren estas diferencias.
@@ -21,7 +23,7 @@ El código no es una prueba autónoma de propiedad: se valida también la cuenta
 
 Los vínculos existentes continúan funcionando. `ALLOW_LEGACY_BINDING=false` es el valor predeterminado de Lambda y de la plantilla: desactiva nuevas vinculaciones por nombre. El intent antiguo queda para explicar la migración, no para autorizar cualquier Thing conocido. Activarlo requiere una decisión explícita de operación y reduce las garantías de alta. Los tests P3/P4 ejercitan también ese modo de compatibilidad de forma explícita.
 
-La política propuesta permite el Thing heredado y `ambientador-*`, dentro de **la cuenta y región concretas del proyecto**. Su amplitud está justificada por el registro dinámico; no usar el prefijo para recursos ajenos. DescribeThing y Shadow están limitados a ese ámbito. El alta de otro Thing del proyecto requiere su permiso de usuario y certificado, no editar el slot ni otra lista de nombres IAM. Esto no demuestra por sí solo aislamiento con dos cuentas reales: F02 sigue pendiente.
+La plantilla propuesta permite el Thing heredado y `ambientador-*`, dentro de **la cuenta y región concretas del proyecto**. La política realmente desplegada se conservó más restringida: solo `thing` y `ambientador-dos`. Añadir otro Thing exige revisar explícitamente IAM, además de su permiso de usuario y certificado; no hace falta enumerarlo en el slot Alexa. No ampliar permisos a recursos ajenos. Esto no demuestra por sí solo aislamiento con dos cuentas reales: F02 sigue pendiente.
 
 ## Exportación de datos (RF17–RF18)
 

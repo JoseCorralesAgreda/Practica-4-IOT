@@ -8,6 +8,8 @@ Alexa conserva la vinculación de cada usuario con su Thing. Todos los comandos 
 
 ## Documentación vigente
 
+- [Configuración AWS actualizada el 6 de diciembre](docs/proyecto-final/despliegue-aws.md): backends desplegados, prueba sintética de almacenamiento y credenciales locales del ESP32 preparadas. Pendientes: importar/build del modelo Alexa y cargar/probar el hardware.
+
 - Proyecto Final: [configuración y portal WiFi](docs/proyecto-final/configuracion.md), [dashboard y cálculos](docs/proyecto-final/reportes.md), [contratos](docs/proyecto-final/contratos.md), [diseño](docs/proyecto-final/diseno.md), [pruebas](docs/proyecto-final/pruebas.md), [trazabilidad RF1–RF19](docs/proyecto-final/trazabilidad.md), [defensa](docs/proyecto-final/defensa.md) y [observaciones P4](docs/proyecto-final/observaciones.md). Las evidencias P4 siguientes son históricas y no certifican la versión final.
 
 - [Informe técnico de la Práctica 4](docs/practica4/informe.md): desarrollo según rúbrica, resultados, circuito, diagramas, anexos y videos de evidencia.

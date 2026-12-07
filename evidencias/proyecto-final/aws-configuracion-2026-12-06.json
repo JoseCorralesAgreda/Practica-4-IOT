@@ -1,0 +1,75 @@
+{
+  "deployment-result": {
+    "checkedAtUtc": "20261207T033100Z",
+    "account": "679937333206",
+    "freeTier": {
+      "plan": {
+        "accountId": "679937333206",
+        "accountPlanType": "FREE",
+        "accountPlanStatus": "ACTIVE",
+        "accountPlanRemainingCredits": {
+          "amount": 119.93,
+          "unit": "USD"
+        },
+        "accountPlanExpirationDate": "2027-05-07 21:32:10.160000+00:00"
+      },
+      "usage": []
+    },
+    "stackResourcesChanged": [
+      "StorageFunction"
+    ],
+    "alexaCodeChanged": true,
+    "alexaEnvironmentChanged": true,
+    "applied": true,
+    "alexaCodeSha256": "hmOXmVhYYfOlVZ+yIbTJOMRJKRSNeyK7zWw+BcC0LA8="
+  },
+  "verification-result": {
+    "checkedAtUtc": "2026-12-07T03:34:42.658047+00:00",
+    "secretsFilePresent": true,
+    "secretsModified": false,
+    "physicalDeviceTested": false,
+    "thingMatches": true,
+    "endpointMatches": true,
+    "activeAttachedCertificateMatches": true,
+    "stackStatus": "UPDATE_COMPLETE",
+    "ruleEnabled": true,
+    "ruleSqlMatches": true,
+    "historyTtl": {
+      "TimeToLiveStatus": "ENABLED",
+      "AttributeName": "expiresAt"
+    },
+    "storageSourceMatches": true
+  },
+  "smoke-result": {
+    "checkedAtUtc": "2026-12-07T03:32:29.709987+00:00",
+    "synthetic": true,
+    "physicalDeviceUsed": false,
+    "stored": true,
+    "readAttempts": 4,
+    "visibilityUpperBoundMs": 4750,
+    "duplicate": "duplicate",
+    "alexaLaunchGuidesPairingByCode": true,
+    "syntheticDataRemoved": true
+  },
+  "device-provisioning-result": {
+    "checkedAtUtc": "2026-12-07T03:34:40.911417+00:00",
+    "thingName": "thing",
+    "additionalCertificateCreated": true,
+    "previousCertificatesRevoked": false,
+    "secretsCreatedWithoutOverwrite": true,
+    "firmwareUploaded": false
+  },
+  "localChecks": {
+    "pythonTestsPassed": 69,
+    "javascriptTestsPassed": 11,
+    "ruff": "passed",
+    "cfnLint": "passed",
+    "compileCheck": "passed",
+    "realFirmware": {
+      "status": "passed",
+      "flashBytes": 1053049,
+      "staticRamBytes": 48464,
+      "uploaded": false
+    }
+  }
+}
