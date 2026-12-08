@@ -36,6 +36,7 @@ class Ambientador {
   bool pirRaw = false;
   bool pirRawInitialized = false;
   bool synchronized = false;
+  bool timeConfigured = false;
   bool dirty = true;
   bool activatedBefore = false;
   uint32_t lastConnect = 0;

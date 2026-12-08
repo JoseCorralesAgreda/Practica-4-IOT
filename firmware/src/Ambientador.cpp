@@ -54,7 +54,6 @@ void Ambientador::begin() {
       onMessage(String(name), payload, length);
     });
     if (!network.begin()) Serial.println("NETWORK_ERROR: no se pudo crear la tarea de red");
-    configTime(0, 0, "pool.ntp.org", "time.google.com");
     Serial.println("Inicio; PIR en estabilización durante 60 s.");
   }
 
@@ -62,6 +61,13 @@ void Ambientador::tick() {
     uint32_t now = millis();
     updateServo(now);
     network.tick();
+    // configTime() también llama a esp_netif_init(). Esperar a que WiFi.mode()
+    // termine en la tarea de red evita inicializar lwIP en paralelo.
+    if (network.ready() && !timeConfigured) {
+      configTime(0, 0, "pool.ntp.org", "time.google.com");
+      timeConfigured = true;
+      Serial.println("NTP configurado después de inicializar WiFi.");
+    }
     const String previousColor = level.color();
     if (level.update(now)) capture("rgb", previousColor.c_str(), level.color());
     updateSensor(now);
