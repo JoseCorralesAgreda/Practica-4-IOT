@@ -1,5 +1,23 @@
 # Configuración AWS del Proyecto Final
 
+## Revalidación del 7 de diciembre de 2026
+
+Comprobación realizada el 8 de diciembre UTC (7 de diciembre en Bolivia), con la sesión AWS del perfil `default`. Se regeneraron los archivos privados de conexión y paquetes en `.local/deployment/`. La comparación remota no encontró cambios de recursos, código Alexa ni variables de entorno; no fue necesario desplegar de nuevo.
+
+- Plan consultado: `FREE`, `ACTIVE`, USD 119,93 de crédito y vencimiento el 7 de mayo de 2027. La consulta paginada devolvió `usage: []`; no equivale a consumo cero. Se volvió a comprobar antes de la prueba sintética.
+- `ambientador-p4`: `UPDATE_COMPLETE`; regla habilitada y SQL coincidente; TTL `expiresAt` habilitado; fuente de almacenamiento en la plantilla desplegada coincidente.
+- `secrets.h` existente conservado: Thing y endpoint coincidentes, certificado activo asociado al Thing. No se crearon certificados adicionales.
+- Permisos exportados: IoT limitado al cliente y tópicos del Thing; backend Alexa limitado a los dos Things autorizados y la tabla de vinculaciones; invocación Alexa restringida al identificador de la skill.
+- Prueba sintética: Shadow → regla → Lambda → DynamoDB correcta; registro observado a los 4394 ms, deduplicación confirmada y datos temporales eliminados. La invocación directa de bienvenida Alexa orienta a vinculación por código. No se accionó el dispositivo ni se modificaron vínculos.
+- Exportador del dashboard conectado: consulta única de 15 minutos, cero filas y 1 RCU. No hay datos recientes con los que acreditar funcionamiento físico.
+- Las 69 pruebas Python pasaron. Ambos entornos, `esp32doit-devkit-v1` y `compile-check`, compilaron correctamente con la instalación de PlatformIO en `%USERPROFILE%/.platformio/penv/Scripts/platformio.exe`; PlatformIO no está instalado en `.venv`. No se cargó la placa.
+
+Los resultados detallados de esta ejecución están en `connection-state.json`, `update-plan.json`, `verification-result.json` y `smoke-result.json`, bajo `.local/deployment/`. `deployment-result.json` conserva el resultado del despliegue anterior y no acredita una nueva actualización.
+
+Persisten los pendientes de la sección final: no existe ASK CLI ni perfil `.ask/cli_config` en este equipo, por lo que no se pudo importar/construir el modelo en Alexa Developer Console. El modelo y endpoint están preparados localmente. La carga de firmware, WiFi y las pruebas de voz y hardware requieren completar esa integración; esta revalidación no las sustituye.
+
+## Despliegue anterior
+
 Estado del 6 de diciembre de 2026 (7 de diciembre UTC). Ver [evidencia](../../evidencias/proyecto-final/aws-configuracion-2026-12-06.json). Esta configuración no constituye un informe final ni una validación física.
 
 ## Resultado
