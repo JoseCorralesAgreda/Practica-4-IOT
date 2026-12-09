@@ -39,7 +39,7 @@ def validate_record(event, stored_at_ms):
     message = reported.get("messageId")
     if not isinstance(message, str) or not MESSAGE_PATTERN.fullmatch(message):
         raise ValueError("messageId")
-    if type(reported.get("schemaVersion")) is not int or reported["schemaVersion"] != 4:
+    if type(reported.get("schemaVersion")) is not int or reported["schemaVersion"] not in (4, 5):
         raise ValueError("schemaVersion")
     for field in ("presence", "pirReady", "automatic", "levelReady", "lowLevel"):
         if type(reported.get(field)) is not bool:
@@ -63,10 +63,13 @@ def validate_record(event, stored_at_ms):
         raise ValueError("sampledAt inconsistent")
     if observed > reported["publishedAtMs"] + 10000:
         raise ValueError("observation after publication")
-    servo = reported.get("servoState")
+    motor_record = reported["schemaVersion"] == 5
+    state_field = "motorState" if motor_record else "servoState"
+    actuator_state = reported.get(state_field)
+    allowed_states = {"idle", "powered", "recovering"} if motor_record else SERVO_STATES
     color = reported.get("ledColor")
-    if not isinstance(servo, str) or servo not in SERVO_STATES:
-        raise ValueError("servoState")
+    if not isinstance(actuator_state, str) or actuator_state not in allowed_states:
+        raise ValueError(state_field)
     if not isinstance(color, str) or color not in COLORS:
         raise ValueError("ledColor")
     expected_color = (
@@ -74,9 +77,22 @@ def validate_record(event, stored_at_ms):
     )
     if color != expected_color:
         raise ValueError("ledColor inconsistent")
-    angle = reported.get("servoAngle")
-    if type(angle) is not int or angle != (180 if servo == "pressing" else 0):
-        raise ValueError("servoAngle")
+    if motor_record:
+        enabled = reported.get("motorEnabled")
+        if type(enabled) is not bool or enabled != (actuator_state == "powered"):
+            raise ValueError("motorEnabled")
+        if not integer(reported.get("motorPulseMs"), 1, 10000):
+            raise ValueError("motorPulseMs")
+        if not integer(reported.get("motorRecoveryMs"), 3000, 60000):
+            raise ValueError("motorRecoveryMs")
+        if reported.get("servoState") is not None or reported.get("servoAngle") is not None:
+            raise ValueError("legacy actuator fields")
+        actuator_fields = ("motorState", "motorEnabled", "motorPulseMs", "motorRecoveryMs")
+    else:
+        angle = reported.get("servoAngle")
+        if type(angle) is not int or angle != (180 if actuator_state == "pressing" else 0):
+            raise ValueError("servoAngle")
+        actuator_fields = ("servoState", "servoAngle")
     kind = reported.get("recordKind")
     if kind not in ("reading", "event"):
         raise ValueError("recordKind")
@@ -89,6 +105,11 @@ def validate_record(event, stored_at_ms):
             "servo": {("idle", "pressing"), ("pressing", "returning"), ("returning", "idle")},
             "rgb": {("off", "green"), ("off", "red"), ("green", "red"), ("red", "green")},
         }
+        if motor_record:
+            del valid_transitions["servo"]
+            valid_transitions["motor"] = {
+                ("idle", "powered"), ("powered", "recovering"), ("recovering", "idle")
+            }
         if not isinstance(actuator, str) or actuator not in valid_transitions:
             raise ValueError("actuator")
         source, target = transition.get("from"), transition.get("to")
@@ -96,7 +117,7 @@ def validate_record(event, stored_at_ms):
             raise ValueError("transition types")
         if (source, target) not in valid_transitions[actuator]:
             raise ValueError("transition")
-        if target != (servo if actuator == "servo" else color):
+        if target != (color if actuator == "rgb" else actuator_state):
             raise ValueError("transition inconsistent")
         if transition.get("origin") not in ("voz", "edge"):
             raise ValueError("origin")
@@ -111,8 +132,7 @@ def validate_record(event, stored_at_ms):
         "automatic",
         "levelReady",
         "lowLevel",
-        "servoState",
-        "servoAngle",
+        *actuator_fields,
         "ledColor",
         "recordKind",
         "schemaVersion",

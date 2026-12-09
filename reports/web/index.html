@@ -36,7 +36,7 @@
     <section aria-labelledby="cycles-title">
       <div class="section-heading"><div><p class="eyebrow">02 / OPERACIÓN</p><h2 id="cycles-title">Ciclos terminados</h2></div><span class="tag">Fases aplicadas, no volumen medido</span></div>
       <div class="cards four">
-        <article class="card"><span class="label">Total del período</span><strong id="cycles">—</strong><p>Un ciclo termina al volver a reposo.</p></article>
+        <article class="card"><span class="label">Total del período</span><strong id="cycles">—</strong><p>Motor DC: se cuenta al terminar el pulso. Servo histórico: al volver a reposo.</p></article>
         <article class="card"><span class="label">Automático / Edge</span><strong id="edge">—</strong><p>Activaciones locales por movimiento.</p></article>
         <article class="card"><span class="label">Por voz</span><strong id="voice">—</strong><p>Solicitudes realizadas con Alexa.</p></article>
         <article class="card"><span class="label">Configuración aplicada</span><strong id="mode" class="compact">—</strong><p id="interval">Sin intervalo confirmado.</p></article>
@@ -46,7 +46,7 @@
     <section class="quality" aria-labelledby="quality-title">
       <div class="section-heading"><div><p class="eyebrow">03 / CONFIABILIDAD</p><h2 id="quality-title">Antes de interpretar los números</h2></div></div>
       <ul id="quality-list"><li>No hay una exportación disponible.</li></ul>
-      <p>El aviso de nivel bajo nunca bloquea dosis. Una vuelta a verde puede ser una reposición; no la confirma. El servo no tiene realimentación de posición.</p>
+      <p>El aviso de nivel bajo nunca bloquea dosis. Una vuelta a verde puede ser una reposición; no la confirma. Los pulsos del motor y los ciclos históricos del servo no confirman movimiento ni cantidad atomizada.</p>
     </section>
     <section aria-labelledby="events-title">
       <div class="section-heading"><div><p class="eyebrow">REGISTRO</p><h2 id="events-title">Eventos del período</h2></div><button id="download" class="secondary" type="button" disabled>Descargar JSON filtrado</button></div>

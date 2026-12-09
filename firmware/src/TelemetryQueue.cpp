@@ -24,7 +24,7 @@ void TelemetryQueue::push(JsonObject reported) {
     return;
   }
   const String id = "p4-" + bootId_ + "-" + String(++sequence_);
-  reported["schemaVersion"] = 4;
+  reported["schemaVersion"] = 5;
   reported["messageId"] = id;
   reported["observedAtMs"] = epochMs();
   reported["droppedRecords"] = dropped_;

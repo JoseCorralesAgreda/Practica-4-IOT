@@ -9,10 +9,12 @@ from pathlib import Path
 from statistics import mean
 
 THRESHOLDS_MS = {
-    "voice_to_servo": 5000,
+    "voice_to_servo": 5000,  # Histórico.
+    "voice_to_motor": 5000,
     "storage_visibility": 5000,
     "reconnection": 30000,
-    "pir_to_servo": 100,
+    "pir_to_servo": 100,  # Histórico.
+    "pir_to_motor": 100,
     "level_to_rgb": 1200,
     "wifi_association": 30000,
     "portal_operator": 120000,

@@ -28,7 +28,7 @@ export function validateSnapshot(data) {
         !Number.isSafeInteger(r.cooldownSeconds) || r.cooldownSeconds < 5 ||
         r.cooldownSeconds > 86400 || !['reading', 'event'].includes(r.recordKind) ||
         (r.recordKind === 'event' && (!r.event ||
-          !['servo', 'rgb'].includes(r.event.actuator) ||
+          !['servo', 'motor', 'rgb'].includes(r.event.actuator) ||
           !['edge', 'voz'].includes(r.event.origin) || typeof r.event.from !== 'string' ||
           typeof r.event.to !== 'string'))) {
       throw new Error('Hay un registro inválido. Conservar la última exportación válida.');
@@ -54,8 +54,9 @@ export function summarize(data, thing, start, end, now = Date.now()) {
   const ageMs = lastLevel ? now - lastLevel.observedAtMs : null;
   const fresh = ageMs !== null && ageMs >= -10000 && ageMs <= FRESH_MS;
   const events = records.filter(r => r.recordKind === 'event');
-  const completed = events.filter(r => r.event.actuator === 'servo' &&
-    r.event.from === 'returning' && r.event.to === 'idle');
+  const completed = events.filter(r =>
+    (r.event.actuator === 'servo' && r.event.from === 'returning' && r.event.to === 'idle') ||
+    (r.event.actuator === 'motor' && r.event.from === 'powered' && r.event.to === 'recovering'));
   const counts = {edge: 0, voz: 0};
   const bins = new Map();
   for (const r of completed) {

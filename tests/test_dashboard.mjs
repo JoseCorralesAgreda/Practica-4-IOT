@@ -76,3 +76,18 @@ test('historical low-level sequence stops at a gap or a different boot', () => {
   records[2].messageId = `p4-${'b'.repeat(24)}-1`;
   assert.equal(metric(records).lowSpanMs, 0);
 });
+
+
+test('motor pulses count once alongside legacy cycles; boot recovery counts zero', () => {
+  const transitions = [['recovering', 'idle'], ['idle', 'powered'],
+    ['powered', 'recovering'], ['recovering', 'idle']];
+  const records = transitions.map(([from, to], i) => row(i + 1,
+    {recordKind: 'event', event: {actuator: 'motor', from, to, origin: 'edge'}}));
+  records.push(row(5, {recordKind: 'event',
+    event: {actuator: 'servo', from: 'returning', to: 'idle', origin: 'voz'}}));
+  assert.doesNotThrow(() => validateSnapshot(snapshot(records)));
+  const result = metric([...records, records[2]]);
+  assert.equal(result.total, 2);
+  assert.deepEqual(result.counts, {edge: 1, voz: 1});
+  assert.equal(metric([records[0]]).total, 0);
+});

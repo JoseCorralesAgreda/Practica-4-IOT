@@ -5,7 +5,7 @@ constexpr int kLevelPin = 26;
 constexpr int kRedPin = 21;
 constexpr int kGreenPin = 22;
 constexpr int kBluePin = 23;
-// ESP32Servo asigna desde el canal 0; reservar 12..14 evita compartir su timer.
+// Canales exclusivos del RGB; motor DC controlado por GPIO sin PWM.
 constexpr int kRedChannel = 12;
 constexpr int kGreenChannel = 13;
 constexpr int kBlueChannel = 14;

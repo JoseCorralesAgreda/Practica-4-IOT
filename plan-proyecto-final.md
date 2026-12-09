@@ -1,5 +1,7 @@
 # Plan de cierre del Proyecto Final: ambientador inteligente
 
+Actualización del 9 de diciembre: [sustitución por motor DC y contrato v5](docs/proyecto-final/motor-dc.md). Esta revisión está preparada localmente, sin despliegue. Las descripciones y verificaciones anteriores del servo se conservan como antecedentes y no certifican el nuevo montaje.
+
 Fecha de revisión: 5 de diciembre de 2026. Entrega exigida: 10 de diciembre de 2026, 17:45.
 
 Este documento conserva la propuesta inicial de trabajo y diseño, no es el informe final ni una certificación de funcionamiento. Se elaboró a partir de `Proyecto_final.md` leído en el espacio de trabajo anterior. Se conserva el alcance de [AGENTS.md](AGENTS.md) y la continuidad de [Práctica_4.md](Práctica_4.md).

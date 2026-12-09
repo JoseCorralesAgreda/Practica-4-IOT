@@ -2,9 +2,9 @@
 
 ## Control y almacenamiento conservados
 
-Estado remoto: el backend y almacenamiento se actualizaron el 6 de diciembre; véase [configuración aplicada](despliegue-aws.md). El contrato no cambió. El modelo Alexa final sigue pendiente de importación/build.
+Estado remoto: el backend y almacenamiento se actualizaron el 6 de diciembre; véase [configuración aplicada](despliegue-aws.md). Esa evidencia corresponde a v4; la revisión local del motor DC usa v5 y aún no está desplegada. El modelo Alexa final sigue pendiente de importación/build.
 
-Se conserva el [Shadow v4 y modelo histórico P4](../practica4/contratos.md): Alexa escribe solo `desired`; el dispositivo informa observaciones o fases aplicadas en `reported`. El servo no mide posición ni mililitros. Lambda almacenamiento no controla actuadores. Los nuevos reportes no tienen permiso de escribir tablas o Shadow.
+El [contrato v5 del motor DC](motor-dc.md#contrato-v5-y-migración) conserva compatibilidad de lectura con el [histórico v4 P4](../practica4/contratos.md): Alexa escribe solo `desired`; el dispositivo informa observaciones o fases aplicadas en `reported`. motorEnabled describe ENA aplicado; no mide corriente, posición ni mililitros. Lambda almacenamiento no controla actuadores. Los nuevos reportes no tienen permiso de escribir tablas o Shadow.
 
 Las consultas `ConsultarNivelIntent` y `ConsultarLedIntent` exigen `sampledAt` reciente (180 s), `levelReady` y `lowLevel` booleano. El nivel es puntual; rojo no bloquea dosis. `CambiarIntervaloIntent` valida entero de 5–86400 s y escribe `desired.cooldownSeconds` con versión del Shadow. `ConsultarIntervaloIntent` usa el valor aplicado en `reported`, nunca la orden pendiente. Modo y activación conservan concurrencia y deduplicación. Las pruebas del backend cubren estas diferencias.
 

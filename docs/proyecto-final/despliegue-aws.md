@@ -1,5 +1,7 @@
 # Configuración AWS del Proyecto Final
 
+Actualización del 9 de diciembre: [sustitución por motor DC y contrato v5](motor-dc.md). Esta revisión está preparada localmente, sin despliegue. Las descripciones y verificaciones anteriores del servo se conservan como antecedentes y no certifican el nuevo montaje.
+
 ## Revalidación del 7 de diciembre de 2026
 
 Comprobación realizada el 8 de diciembre UTC (7 de diciembre en Bolivia), con la sesión AWS del perfil `default`. Se regeneraron los archivos privados de conexión y paquetes en `.local/deployment/`. La comparación remota no encontró cambios de recursos, código Alexa ni variables de entorno; no fue necesario desplegar de nuevo.

@@ -100,7 +100,8 @@ class AmbientadorSkill:
                     return self.respond(
                         "Ya hay una activación pendiente. Espera a que el dispositivo la procese."
                     )
-                if reported.get("servoState") in ("pressing", "returning"):
+                actuator_state = reported.get("motorState", reported.get("servoState"))
+                if actuator_state in ("powered", "recovering", "pressing", "returning"):
                     return self.respond(
                         "El ambientador está realizando un ciclo. Espera un momento."
                     )
@@ -296,13 +297,15 @@ class AmbientadorSkill:
         states = {
             "idle": "en reposo",
             "pressing": "en la fase de activación",
-            "returning": "regresando al reposo",
+            "returning": "en fase de retorno del servo heredado",
+            "powered": "con la salida habilitada",
+            "recovering": "deshabilitado, esperando la recuperación mecánica",
         }
-        state = states.get(reported.get("servoState"))
+        state = states.get(reported.get("motorState", reported.get("servoState")))
         if state is None:
             return self.respond("Todavía no tengo un estado válido del motor.")
         return self.respond(
-            f"El controlador reporta el motor {state}. El servo no tiene realimentación de posición."
+            f"El controlador reporta el motor {state}. No se mide movimiento, corriente ni cantidad atomizada."
         )
 
 

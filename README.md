@@ -1,12 +1,16 @@
 # Ambientador inteligente — Proyecto Final
 
-Extensión del proyecto de la Práctica 3: ESP32 DOIT DEVKIT V1, PIR HC-SR501 y servo SG90, con **XKC-Y23A-NPN** y **RGB de cátodo común**. El LED se muestra verde con líquido a la altura del sensor y rojo con nivel bajo. **El aviso nunca bloquea la dosificación automática ni por voz.**
+Extensión del proyecto de la Práctica 3: ESP32 DOIT DEVKIT V1, PIR HC-SR501 y motor DC de 3 V mediante L298N, con **XKC-Y23A-NPN** y **RGB de cátodo común**. El LED se muestra verde con líquido a la altura del sensor y rojo con nivel bajo. **El aviso nunca bloquea la dosificación automática ni por voz.**
 
-El sensor de líquido usa GPIO26 con **pull-up interno del ESP32 (`INPUT_PULLUP`)**, sin resistencia externa de señal. Se mantienen las resistencias del RGB. Ver conexiones y comprobaciones eléctricas en [configuración](docs/practica4/configuracion.md).
+El sensor de líquido usa GPIO26 con **pull-up interno del ESP32 (`INPUT_PULLUP`)**, sin resistencia externa de señal. El RGB usa una resistencia de **220 Ω por color**. ENA va directamente a GPIO18, sin resistencia externa; este montaje requiere pruebas supervisadas y no garantiza motor deshabilitado durante reset. Ver el [montaje vigente del motor DC](docs/proyecto-final/motor-dc.md) y las conexiones históricas de sensores en [configuración P4](docs/practica4/configuracion.md).
 
 Alexa conserva la vinculación de cada usuario con su Thing. Todos los comandos pasan por el Shadow. El ESP32 ejecuta las reglas locales y una nueva Lambda valida y registra lecturas y cambios de actuadores en DynamoDB, con origen e identificadores para deduplicación.
 
 ## Documentación vigente
+
+- [Conexiones del circuito completo](docs/proyecto-final/conexiones-circuito.md): componentes, pinout, potencia, montaje seguro y procedimiento de prueba.
+
+- [Motor DC, circuito y contrato v5](docs/proyecto-final/motor-dc.md): revisión local del 9 de diciembre; AWS/Alexa y montaje pendientes de actualización y prueba. Los registros de despliegue anteriores corresponden a la versión con servo.
 
 - [Configuración AWS revalidada el 7 de diciembre](docs/proyecto-final/despliegue-aws.md): backends coincidentes con el proyecto, recorrido sintético hasta DynamoDB comprobado, exportador conectado y certificado local del ESP32 verificado. Pendientes: importar/build del modelo Alexa y cargar/probar el hardware.
 
@@ -31,11 +35,11 @@ El [informe de la Práctica 3](docs/informe.md) y sus guías se conservan como a
 ## Uso
 
 1. Vincular en la versión final: «vincula con el código 12345678» (ejemplo ficticio; solicitar el código privado autorizado). Los vínculos existentes se conservan; nuevas altas por nombre quedan desactivadas por defecto. El modelo y backend finales requieren actualización remota, aún pendiente.
-2. Dosificar: «activa el ambientador»; ciclo 0° → 180° → 0°, 700 ms por fase.
+2. Dosificar: «activa el ambientador»; pulso de 500 ms y recuperación libre de 3 s; calibración en `firmware/include/DcMotor.h`.
 3. Control local: «activa el modo automático». Un nuevo flanco PIR dispara una dosis si el motor está libre y transcurrió el intervalo; no dosifica repetidamente por mantener el PIR alto.
 4. Configurar: «cambia el intervalo a cinco segundos»; valores enteros de 5 a 86400 s. El valor inicial de depuración es 5 s; un intervalo ya guardado en la placa o presente en `desired` tiene prioridad. Para ajustarlo en una placa existente, usar la orden anterior y consultar el intervalo aplicado.
 5. Consultar: «hay movimiento», «cuál es el nivel de fragancia», «de qué color está el led», «cuál es el estado del motor», «cuál es el modo actual» y «cuál es el intervalo».
-6. «Desactiva el modo automático» impide nuevos ciclos PIR y deja terminar el actual. La voz sigue permitida con motor libre y puede saltarse el intervalo automático.
+6. «Desactiva el modo automático» impide nuevos ciclos PIR y deja terminar el actual. La voz sigue permitida con motor libre y puede saltarse el intervalo automático, pero nunca la recuperación de 3 s.
 
 ## Verificación local
 

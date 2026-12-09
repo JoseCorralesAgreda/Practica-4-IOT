@@ -51,6 +51,16 @@ def dataset(now):
                 "origin": "edge" if number % 2 else "voz",
             },
         }
+        if number % 2 == 0:
+            reported.pop("servoState")
+            reported.pop("servoAngle")
+            reported.update(
+                schemaVersion=5, motorState="recovering", motorEnabled=False,
+                motorPulseMs=500, motorRecoveryMs=3000,
+            )
+            reported["event"].update(
+                actuator="motor", **{"from": "powered", "to": "recovering"}
+            )
         rows.append(
             validate_record(
                 {

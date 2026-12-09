@@ -36,7 +36,14 @@ def summarize(items, published=None):
     completed = Counter(
         item["event"]["origin"]
         for item in selected
-        if item.get("event", {}).get("actuator") == "servo" and item["event"]["to"] == "idle"
+        if (
+            item.get("event", {}).get("actuator") == "servo"
+            and item["event"]["to"] == "idle"
+        ) or (
+            item.get("event", {}).get("actuator") == "motor"
+            and item["event"].get("from") == "powered"
+            and item["event"]["to"] == "recovering"
+        )
     )
     result = {
         "records": len(selected),

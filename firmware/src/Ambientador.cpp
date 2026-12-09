@@ -1,7 +1,6 @@
 #include "Ambientador.h"
 #include <Arduino.h>
 #include <ArduinoJson.h>
-#include <ESP32Servo.h>
 #include <Preferences.h>
 #include <PubSubClient.h>
 #include <WiFi.h>
@@ -15,11 +14,7 @@
 
 // ESP32 clásico. Confirmar placa y calibrar sin conectar una carga mecánica.
 constexpr int PIR_PIN = 27;
-constexpr int SERVO_PIN = 18;
 constexpr int STATUS_LED_PIN = LED_BUILTIN;
-constexpr int REST_ANGLE = 0;
-constexpr int PRESS_ANGLE = 180;
-constexpr uint32_t SERVO_PHASE_MS = 700;
 constexpr uint32_t PIR_WARMUP_MS = 60000;
 constexpr uint32_t REPORT_MS = 60000;
 constexpr uint32_t RETRY_MS = 5000;
@@ -27,6 +22,7 @@ constexpr uint32_t RETRY_MS = 5000;
 Ambientador::Ambientador() : mqtt(tls) {}
 
 void Ambientador::begin() {
+    motor.begin();  // Deshabilitar antes de inicializar red y almacenamiento.
     Serial.begin(115200);
     pinMode(PIR_PIN, INPUT);
     pinMode(STATUS_LED_PIN, OUTPUT);
@@ -37,11 +33,8 @@ void Ambientador::begin() {
     cooldownSeconds = preferences.getUInt("cooldown", kDefaultCooldownSeconds);
     if (cooldownSeconds < 5 || cooldownSeconds > 86400) cooldownSeconds = kDefaultCooldownSeconds;
     telemetry.begin();
-    servo.setPeriodHertz(50);
-    servo.attach(SERVO_PIN, 500, 2400);
-    servo.write(REST_ANGLE);
     level.begin();
-    Serial.printf("Servo: angulo ordenado=%d grados (reposo); LED apagado\n", REST_ANGLE);
+    Serial.println("Motor DC deshabilitado; recuperacion inicial de 3 s.");
     topic = String("$aws/things/") + THING_NAME + "/shadow";
     tls.setCACert(ROOT_CA);
     tls.setCertificate(DEVICE_CERT);
@@ -59,7 +52,7 @@ void Ambientador::begin() {
 
 void Ambientador::tick() {
     uint32_t now = millis();
-    updateServo(now);
+    updateMotor();
     network.tick();
     // configTime() también llama a esp_netif_init(). Esperar a que WiFi.mode()
     // termine en la tarea de red evita inicializar lwIP en paralelo.
@@ -179,7 +172,7 @@ void Ambientador::applyDesired(JsonVariantConst desired) {
     if (!desired["activationId"].is<const char*>()) return;
     String id = desired["activationId"].as<String>();
     if (id.isEmpty() || id.length() > 128 || id == lastActivation) return;
-    // Un comando recibido mientras el servo se mueve queda en desired.
+    // Un comando recibido durante el pulso o la recuperacion queda en desired.
     // Se vuelve a consultar al terminar el ciclo para no perder ese comando.
     if (phase != "idle") return;
     // Guardar ANTES de mover: evita repetir una dosificación tras reiniciar.
@@ -197,7 +190,7 @@ void Ambientador::updateSensor(uint32_t now) {
     // Son muestras del loop, no una captura de todos los pulsos electricos.
     bool reading = digitalRead(PIR_PIN) == HIGH;
     if (!pirRawInitialized || reading != pirRaw || now - lastPirLog >= REPORT_MS) {
-      Serial.printf("PIR t=%lu ms GPIO%d=%s listo=%d servo=%s automatico=%d\n",
+      Serial.printf("PIR t=%lu ms GPIO%d=%s listo=%d motor=%s automatico=%d\n",
                     static_cast<unsigned long>(now), PIR_PIN, reading ? "HIGH" : "LOW",
                     (pirReady || now >= PIR_WARMUP_MS) ? 1 : 0,
                     phase.c_str(), automatic ? 1 : 0);
@@ -222,36 +215,33 @@ void Ambientador::updateSensor(uint32_t now) {
   }
 
 void Ambientador::startCycle(uint32_t now, const char* origin) {
+    if (!motor.start()) return;
+    now = millis();
     cycleOrigin = origin;
     digitalWrite(STATUS_LED_PIN, HIGH);
-    servo.write(PRESS_ANGLE);
-    Serial.printf("Servo: angulo ordenado=%d grados (presion); LED encendido\n", PRESS_ANGLE);
-    phase = "pressing";
-    capture("servo", "idle", "pressing", cycleOrigin);
-    phaseStarted = now;
+    phase = motor.state();
     lastCycle = now;
     activatedBefore = true;
+    capture("motor", "idle", "powered", cycleOrigin);
     dirty = true;
-    Serial.printf("Inicio ciclo: %lu ms\n", static_cast<unsigned long>(now));
+    Serial.printf("Motor habilitado: pulso=%lu ms, t=%lu ms\n",
+                  static_cast<unsigned long>(DcMotor::kPulseMs),
+                  static_cast<unsigned long>(now));
   }
 
-void Ambientador::updateServo(uint32_t now) {
-    if (phase == "idle" || now - phaseStarted < SERVO_PHASE_MS) return;
-    phaseStarted = now;
-    if (phase == "pressing") {
-      servo.write(REST_ANGLE);
-      Serial.printf("Servo: angulo ordenado=%d grados (retorno); LED encendido\n", REST_ANGLE);
-      phase = "returning";
-      capture("servo", "pressing", "returning", cycleOrigin);
-    } else {
+void Ambientador::updateMotor() {
+    if (!motor.update()) return;
+    const String previous = phase;
+    phase = motor.state();
+    if (previous == "powered") {
       digitalWrite(STATUS_LED_PIN, LOW);
-      phase = "idle";
-      Serial.printf("Servo: ciclo terminado, angulo ordenado=%d grados; LED apagado\n", REST_ANGLE);
-      cycles++;
-      capture("servo", "returning", "idle", cycleOrigin);
-      if (network.ready() && mqtt.connected()) requestShadow();
+      ++cycles;  // Pulsos terminados, no dosis fisicamente medidas.
     }
+    capture("motor", previous.c_str(), phase.c_str(), cycleOrigin);
     dirty = true;
+    Serial.printf("Motor: %s -> %s, ENA=%d\n", previous.c_str(),
+                  phase.c_str(), motor.enabled() ? 1 : 0);
+    if (phase == "idle" && network.ready() && mqtt.connected()) requestShadow();
   }
 
 void Ambientador::report(uint32_t now) {
@@ -271,8 +261,12 @@ void Ambientador::capture(const char* actuator, const char* from, const char* to
     reported["lowLevel"] = level.low();
     reported["ledColor"] = level.color();
     reported["activationId"] = lastActivation;
-    reported["servoState"] = phase;
-    reported["servoAngle"] = phase == "pressing" ? PRESS_ANGLE : REST_ANGLE;
+    reported["servoState"] = nullptr;  // Eliminar campos heredados del Shadow.
+    reported["servoAngle"] = nullptr;
+    reported["motorState"] = phase;
+    reported["motorEnabled"] = motor.enabled();
+    reported["motorPulseMs"] = DcMotor::kPulseMs;
+    reported["motorRecoveryMs"] = DcMotor::kRecoveryMs;
     reported["cyclesSinceBoot"] = cycles;
     reported["uptimeSeconds"] = millis() / 1000;
     reported["sampledAt"] = TelemetryQueue::epochMs() / 1000;

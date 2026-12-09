@@ -1,7 +1,7 @@
 #pragma once
 #include <Arduino.h>
 #include <ArduinoJson.h>
-#include <ESP32Servo.h>
+#include "DcMotor.h"
 #include <Preferences.h>
 #include <PubSubClient.h>
 #include <WiFiClientSecure.h>
@@ -18,7 +18,7 @@ class Ambientador {
  private:
   WiFiClientSecure tls;
   PubSubClient mqtt;
-  Servo servo;
+  DcMotor motor;
   Preferences preferences;
   LevelIndicator level;
   TelemetryQueue telemetry;
@@ -28,7 +28,7 @@ class Ambientador {
   uint32_t cooldownSeconds = kDefaultCooldownSeconds;
   String topic;
   String lastActivation;
-  String phase = "idle";
+  String phase = "recovering";
   bool storageReady = false;
   bool automatic = false;
   bool presence = false;
@@ -43,7 +43,6 @@ class Ambientador {
   uint32_t lastGet = 0;
   uint32_t lastReport = 0;
   uint32_t lastPirLog = 0;
-  uint32_t phaseStarted = 0;
   uint32_t lastCycle = 0;
   uint32_t lastVersion = 0;
   uint32_t cycles = 0;
@@ -55,7 +54,7 @@ class Ambientador {
   void applyDesired(JsonVariantConst desired);
   void updateSensor(uint32_t now);
   void startCycle(uint32_t now, const char* origin);
-  void updateServo(uint32_t now);
+  void updateMotor();
   void report(uint32_t now);
   void capture(const char* actuator = nullptr, const char* from = nullptr,
                const char* to = nullptr, const char* origin = "edge");

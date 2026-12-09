@@ -24,11 +24,12 @@ def main():
     thing = "ambientador-smoke-" + token
     now = int(time.time() * 1000)
     reported = {
-        "schemaVersion": 4, "messageId": f"p4-{token}-1",
+        "schemaVersion": 5, "messageId": f"p4-{token}-1",
         "observedAtMs": now, "publishedAtMs": now, "sampledAt": now // 1000,
         "presence": False, "pirReady": True, "automatic": False,
         "levelReady": True, "lowLevel": True, "ledColor": "red",
-        "servoState": "idle", "servoAngle": 0, "cyclesSinceBoot": 0,
+        "motorState": "idle", "motorEnabled": False,
+        "motorPulseMs": 500, "motorRecoveryMs": 3000, "cyclesSinceBoot": 0,
         "uptimeSeconds": 1, "droppedRecords": 0, "cooldownSeconds": 300,
         "recordKind": "reading", "event": None,
     }

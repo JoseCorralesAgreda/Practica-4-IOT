@@ -36,10 +36,11 @@ def estimate(
     voice_requests=20,
 ):
     seconds = days * hours_per_day * 3600
-    # Margen: muestra adicional por cada evento de servo y cada cambio PIR/modo.
+    # Margen: muestra adicional por cada evento de actuador (tres transiciones por ciclo) y cada cambio PIR/modo.
     periodic = seconds // 60
-    events = days * (3 * cycles_per_day + level_changes + 1)
-    extra_readings = days * (3 * cycles_per_day + presence_changes + voice_requests + 1)
+    # Supuesto: un arranque diario; reservar eventos de RGB y recuperación inicial.
+    events = days * (3 * cycles_per_day + level_changes + 2)
+    extra_readings = days * (3 * cycles_per_day + presence_changes + voice_requests + 2)
     records = periodic + events + extra_readings
     voice = days * voice_requests
     # Presupuesto conservador: update + accepted + documents + delta por publicación.

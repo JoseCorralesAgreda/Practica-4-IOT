@@ -23,7 +23,7 @@ Decisión: con lectura reciente baja, inspeccionar depósito y reponer si corres
 
 ## Reporte 02: uso
 
-Conteo de eventos servo returning→idle por origen voz/Edge, barras por hora, modo e intervalo aplicados y tabla paginada de eventos. No se cuentan las tres fases como tres dosis ni se suman contadores acumulativos `cyclesSinceBoot`. Los filtros afectan tarjetas, gráficos, tabla y descarga.
+Conteo de pulsos motor powered→recovering (v5) y ciclos históricos servo returning→idle (v4), por origen voz/Edge, barras por hora, modo e intervalo aplicados y tabla paginada de eventos. La recuperación inicial no cuenta; no se cuentan las tres fases como tres dosis ni se suman contadores acumulativos `cyclesSinceBoot`. Los filtros afectan tarjetas, gráficos, tabla y descarga.
 
 Decisión: comparar períodos equivalentes y ajustar intervalo mediante Alexa si hay actividad automática excesiva. No se atribuye un número de personas, cantidad de fragancia o eficacia del ambientador a un conteo de ciclos. La tabla muestra el ID para relacionar cada evento con serial y DynamoDB.
 

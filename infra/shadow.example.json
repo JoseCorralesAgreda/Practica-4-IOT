@@ -1,10 +1,22 @@
 {
   "state": {
-    "desired": {"automatic": false, "activationId": "demo-unico-001"},
+    "desired": {
+      "automatic": false,
+      "activationId": "demo-unico-001"
+    },
     "reported": {
-      "automatic": false, "activationId": "demo-unico-001",
-      "presence": false, "pirReady": true, "servoState": "idle", "servoAngle": 0,
-      "cyclesSinceBoot": 1, "uptimeSeconds": 120, "sampledAt": 1794139200
+      "automatic": false,
+      "activationId": "demo-unico-001",
+      "presence": false,
+      "pirReady": true,
+      "cyclesSinceBoot": 1,
+      "uptimeSeconds": 120,
+      "sampledAt": 1794139200,
+      "motorState": "idle",
+      "motorEnabled": false,
+      "motorPulseMs": 500,
+      "motorRecoveryMs": 3000,
+      "schemaVersion": 5
     }
   }
 }

@@ -1,10 +1,12 @@
 # Configuración del Proyecto Final
 
-La configuración AWS fue actualizada y verificada el 6 de diciembre: consultar [despliegue y pendientes](despliegue-aws.md). Esta guía no certifica carga del ESP32 ni pruebas físicas.
+La revisión local del 9 de diciembre usa motor DC y contrato v5; su despliegue y validación física están pendientes. La configuración AWS histórica fue actualizada y verificada el 6 de diciembre: consultar [despliegue y pendientes](despliegue-aws.md). Esta guía no certifica carga del ESP32 ni pruebas físicas.
 
 ## Firmware y portal (RF16)
 
-Se conserva la placa `esp32doit-devkit-v1`, los pines de la Práctica 4 y el significado del RGB. No se añade un pulsador: el USB existente proporciona la reapertura mediante `WIFI` seguido de Enter en el monitor de 115200 baudios. No mantener BOOT al arrancar ni modificar conexiones para este procedimiento.
+Montaje revisado: ENA directo a GPIO18, sin resistencia de 10 kΩ y sin jumper ENA; RGB con una resistencia de 220 Ω por color. Seguir la secuencia de alimentación y las limitaciones de arranque/reset de la [guía del circuito](motor-dc.md). El firmware no garantiza ENA bajo antes de inicializarse.
+
+Se conserva la placa `esp32doit-devkit-v1`, los pines de sensores/RGB de la Práctica 4; el motor usa ENA18, IN1 19 e IN2 25 según el [nuevo circuito](motor-dc.md). No se añade un pulsador: el USB existente proporciona la reapertura mediante `WIFI` seguido de Enter en el monitor de 115200 baudios. No mantener BOOT al arrancar ni modificar conexiones para este procedimiento.
 
 1. Conservar el archivo local `firmware/include/secrets.h`. Si no existe, prepararlo privadamente desde `secrets.example.h` con identidad/certificados del dispositivo. No publicarlo. La red WiFi ya no se compila en él.
 2. Ejecutar `python scripts/prepare_portal.py`. Genera una contraseña aleatoria de AP en `firmware/include/portal_secrets.h`, ignorado por Git, sin imprimirla ni sobrescribir archivos. Consultarla solo en el editor local.

@@ -1,5 +1,7 @@
 # Trazabilidad del código final y de las comprobaciones pendientes
 
+Vigente desde el 9 de diciembre: [motor DC, circuito, temporización, contrato v5 y pruebas](motor-dc.md). Las evidencias anteriores del servo no validan este montaje.
+
 No se usa un estado global APROBADO para confundir implementación con medición. El [plan inicial](../../plan-proyecto-final.md) conserva el diagnóstico original; esta tabla describe la implementación actual.
 
 | Requisito | Implementación / documentación | Validación integrada |
@@ -15,7 +17,7 @@ No se usa un estado global APROBADO para confundir implementación con medición
 | RF9 alta/cambio/baja | VincularCodigoIntent, DescribeThing, PutItem/DeleteItem | Backend actualizado; bienvenida por código comprobada; build Alexa/F02 pendientes |
 | RF10 regla IoT | history-rule.sql, token igual a messageId, plantilla | Recorrido sintético remoto comprobado el 6 de diciembre; físico pendiente |
 | RF11 almacenar lecturas | validate_record/store_record, tipos/rangos/condición de no existencia | Despliegue, escritura y deduplicación remotos comprobados; F04 físico pendiente |
-| RF12 eventos/origen | Servo/RGB y voz/Edge | Tests; conteos físicos pendientes |
+| RF12 eventos/origen | Motor DC/RGB y voz/Edge | Tests; conteos físicos pendientes |
 | RF13 lógica automática | PIR/intervalo y aviso nivel Edge, históricos analíticos en reportes | F03/F05 pendientes; no se añadió control nube |
 | RF14 modo/parámetros | automatic/cooldownSeconds desired/reported, persistencia y voz | Tests; F02/F03 pendientes |
 | RF15 | Sustituido por RF17; mockup P4 se conserva como histórico | No se entrega mockup como reporte final |

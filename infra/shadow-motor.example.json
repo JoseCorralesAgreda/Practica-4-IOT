@@ -1,0 +1,39 @@
+{
+  "state": {
+    "desired": {
+      "automatic": true,
+      "cooldownSeconds": 5,
+      "activationId": "ejemplo-orden-1"
+    },
+    "reported": {
+      "automatic": true,
+      "cooldownSeconds": 5,
+      "activationId": "ejemplo-orden-1",
+      "presence": false,
+      "pirReady": true,
+      "levelReady": true,
+      "lowLevel": true,
+      "ledColor": "red",
+      "cyclesSinceBoot": 1,
+      "uptimeSeconds": 120,
+      "schemaVersion": 5,
+      "messageId": "p4-aaaaaaaaaaaaaaaaaaaaaaaa-1",
+      "sampledAt": 1800000000,
+      "observedAtMs": 1800000000000,
+      "publishedAtMs": 1800000000100,
+      "droppedRecords": 0,
+      "recordKind": "event",
+      "event": {
+        "actuator": "motor",
+        "from": "powered",
+        "to": "recovering",
+        "origin": "voz"
+      },
+      "motorState": "recovering",
+      "motorEnabled": false,
+      "motorPulseMs": 500,
+      "motorRecoveryMs": 3000
+    }
+  },
+  "clientToken": "p4-aaaaaaaaaaaaaaaaaaaaaaaa-1"
+}
