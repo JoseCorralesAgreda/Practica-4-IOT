@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="860" viewBox="0 0 1320 860" role="img" aria-labelledby="title desc">
+  <title id="title">Circuito del Proyecto Final: ESP32, PIR, XKC-Y23A-NPN, RGB, L298N, LM2596 y Motor DC</title>
+  <desc id="desc">Esquema actualizado al montaje con motor DC RF-510-18280 y puente L298N. Pines verificados en firmware: GPIO27 PIR, GPIO26 nivel NPN con INPUT_PULLUP, GPIO18 ENA directo, GPIO19 IN1, GPIO25 IN2 y GPIO21/22/23 RGB con resistencias de 220 ohm. Distingue conexiones implementadas de parametros pendientes de medicion fisica.</desc>
+  <rect width="1320" height="860" fill="#ffffff"/>
+  <style>
+    text{font-family:Arial,sans-serif;fill:#192d32;font-size:14px}
+    .title{font-size:22px;font-weight:bold}
+    .subtitle{font-size:14px;fill:#3b5258}
+    .hdr{font-size:16px;font-weight:bold}
+    .pin{font-size:13px;font-weight:bold}
+    .small{font-size:12px;fill:#2b4248}
+    .wire{fill:none;stroke:#1f5c50;stroke-width:2.5;stroke-linejoin:round}
+    .pwr{fill:none;stroke:#9e3d22;stroke-width:2.5;stroke-linejoin:round}
+    .pending{fill:none;stroke:#b86b00;stroke-width:2.5;stroke-dasharray:7 5;stroke-linejoin:round}
+    .gnd{fill:none;stroke:#2f3a3d;stroke-width:2.5;stroke-linejoin:round}
+    .part{fill:#f3f7f5;stroke:#192d32;stroke-width:2}
+    .part-pwr{fill:#fdf6f0;stroke:#7c2f1b;stroke-width:2}
+    .symbol{fill:none;stroke:#192d32;stroke-width:2}
+    .warn{fill:#fff6e5;stroke:#c47f17;stroke-width:1.5}
+    .note{font-size:13px;fill:#613b06}
+  </style>
+
+  <!-- Encabezado -->
+  <text x="30" y="34" class="title">Ambientador inteligente — Circuito eléctrico del Proyecto Final (revisión Motor DC)</text>
+  <text x="30" y="58" class="subtitle">Señales ESP32 a 3,3 V · Cargas ≤ 12 V DC · Distinción explícita entre diseño implementado en firmware y valores pendientes de medición física</text>
+
+  <!-- Leyenda -->
+  <rect x="30" y="72" width="1260" height="36" rx="5" fill="#f7f9f8" stroke="#cbd6d3"/>
+  <line x1="48" y1="90" x2="88" y2="90" class="wire"/>
+  <text x="96" y="95" class="small">Señal GPIO implementada en firmware</text>
+  <line x1="355" y1="90" x2="395" y2="90" class="pwr"/>
+  <text x="403" y="95" class="small">Potencia DC ≤12 V (diseño)</text>
+  <line x1="600" y1="90" x2="640" y2="90" class="pending"/>
+  <text x="648" y="95" class="small">Conexión o tensión pendiente de verificar en hardware</text>
+  <line x1="990" y1="90" x2="1030" y2="90" class="gnd"/>
+  <text x="1038" y="95" class="small">GND común en estrella</text>
+
+  <!-- Sensor PIR HC-SR501 -->
+  <rect x="35" y="145" width="235" height="130" rx="6" class="part"/>
+  <text x="55" y="172" class="hdr">PIR HC-SR501</text>
+  <text x="55" y="196" class="small">VCC: 5 V (fuente de sensores)</text>
+  <text x="55" y="216" class="small">GND: masa común</text>
+  <text x="55" y="238" class="small">Estabilización firmware: 60 s</text>
+  <text x="215" y="258" class="pin">OUT</text>
+  <path d="M270 253 H405" class="wire"/>
+  <text x="282" y="242" class="small">OUT ≤ 3,3 V (verificar)</text>
+
+  <!-- Sensor nivel XKC-Y23A-NPN -->
+  <rect x="35" y="315" width="235" height="185" rx="6" class="part"/>
+  <text x="55" y="342" class="hdr">XKC-Y23A-NPN</text>
+  <text x="55" y="366" class="small">VCC: 5 V (fuente de sensores)</text>
+  <text x="55" y="386" class="small">GND / emisor: masa común</text>
+  <text x="55" y="408" class="pin">OUT (colector abierto NPN)</text>
+  <text x="55" y="434" class="small">LOW = líquido detectado (verde)</text>
+  <text x="55" y="454" class="small">HIGH = nivel bajo (rojo, sin bloqueo)</text>
+  <text x="55" y="474" class="small">Recipiente no metálico compatible</text>
+  <path d="M270 403 H405" class="wire"/>
+  <text x="280" y="392" class="small">Directo, sin R externa</text>
+
+  <!-- ESP32 DOIT DEVKIT V1 -->
+  <rect x="405" y="140" width="265" height="505" rx="8" class="part"/>
+  <text x="455" y="172" style="font-size:19px;font-weight:bold">ESP32 DOIT DEVKIT V1</text>
+  <text x="462" y="194" class="small">Control Edge · WiFiManager · TLS</text>
+
+  <!-- Pines izquierda ESP32 -->
+  <text x="422" y="258" class="pin">GPIO27</text>
+  <text x="480" y="258" class="small">(PIR_PIN)</text>
+
+  <text x="422" y="408" class="pin">GPIO26</text>
+  <text x="480" y="408" class="small">(kLevelPin)</text>
+  <path d="M405 403 H515 V422 l-6 5 12 7 -12 7 12 7 -12 7 6 5 V470" class="wire"/>
+  <text x="526" y="446" class="small">3,3 V interno</text>
+  <text x="422" y="485" class="small">Pull-up interno (INPUT_PULLUP)</text>
+  <text x="422" y="502" class="small">No adapta salidas de 5 V</text>
+
+  <!-- Pines derecha ESP32 -->
+  <text x="595" y="218" class="pin">GPIO18</text>
+  <text x="522" y="218" class="small">(ENA directo)</text>
+  <text x="595" y="263" class="pin">GPIO19</text>
+  <text x="548" y="263" class="small">(IN1)</text>
+  <text x="595" y="308" class="pin">GPIO25</text>
+  <text x="548" y="308" class="small">(IN2)</text>
+
+  <text x="595" y="478" class="pin">GPIO21</text>
+  <text x="530" y="478" class="small">(PWM R)</text>
+  <text x="595" y="533" class="pin">GPIO22</text>
+  <text x="530" y="533" class="small">(PWM G)</text>
+  <text x="595" y="588" class="pin">GPIO23</text>
+  <text x="530" y="588" class="small">(PWM B)</text>
+
+  <text x="455" y="625" class="pin">USB 5V / Serial 115200 (WIFI)</text>
+  <text x="515" y="662" class="pin">GND ESP32</text>
+  <path d="M535 645 V675" class="gnd"/>
+
+  <!-- Adaptador 9V y LM2596 -->
+  <rect x="735" y="130" width="185" height="72" rx="5" class="part-pwr"/>
+  <text x="752" y="156" class="hdr">Adaptador 9 V DC</text>
+  <text x="752" y="178" class="small">Corriente nominal: pendiente</text>
+  <text x="752" y="194" class="small">Verificar polaridad antes</text>
+
+  <rect x="965" y="130" width="215" height="72" rx="5" class="part-pwr"/>
+  <text x="980" y="156" class="hdr">Regulador LM2596</text>
+  <text x="980" y="178" class="small">Ajustar OUT+ sin motor</text>
+  <text x="980" y="194" class="small">Vs bajo carga: no verificado</text>
+
+  <path d="M920 154 H965" class="pwr"/>
+  <text x="927" y="148" class="small">+9V</text>
+
+  <!-- Puente H L298N -->
+  <rect x="820" y="232" width="265" height="190" rx="6" class="part-pwr"/>
+  <text x="840" y="258" class="hdr">L298N Canal A (ZX-040)</text>
+  <text x="835" y="280" class="pin">ENA</text>
+  <text x="875" y="280" class="small">Sin jumper ENA · sin R 10 kΩ</text>
+  <text x="835" y="308" class="pin">IN1</text>
+  <text x="875" y="308" class="small">HIGH en powered</text>
+  <text x="835" y="336" class="pin">IN2</text>
+  <text x="875" y="336" class="small">LOW en operación</text>
+  <text x="835" y="366" class="pin">Vs (+12V)</text>
+  <text x="915" y="366" class="small">Desde LM2596 OUT+</text>
+  <text x="835" y="392" class="pin">5V lógica</text>
+  <text x="905" y="392" class="small">Jumper 5V-EN pendiente</text>
+  <text x="835" y="414" class="pin">GND</text>
+  <text x="875" y="414" class="small">Retorno directo a estrella G</text>
+  <text x="1032" y="298" class="pin">OUT1</text>
+  <text x="1032" y="348" class="pin">OUT2</text>
+
+  <!-- Cables ESP32 -> L298N -->
+  <path d="M670 214 H760 V275 H820" class="wire"/>
+  <path d="M670 258 H740 V304 H820" class="wire"/>
+  <path d="M670 304 H720 V332 H820" class="wire"/>
+
+  <!-- LM2596 OUT+ -> Vs -->
+  <path d="M1180 156 H1235 V215 H790 V361 H820" class="pending"/>
+  <text x="1115" y="210" class="small">Vs (valor pendiente)</text>
+
+  <!-- 5V lógica pendiente -->
+  <rect x="695" y="368" width="95" height="44" rx="4" class="warn"/>
+  <text x="703" y="387" class="small">5V lógica</text>
+  <text x="703" y="403" class="small">por validar</text>
+  <path d="M790 388 H820" class="pending"/>
+
+  <!-- Motor DC RF-510-18280 -->
+  <rect x="1135" y="260" width="155" height="120" rx="6" class="part-pwr"/>
+  <text x="1150" y="286" class="hdr">Motor DC</text>
+  <text x="1150" y="306" class="small">RF-510-18280 (3 V)</text>
+  <text x="1150" y="326" class="small">Pulso diseño: 500 ms</text>
+  <text x="1150" y="344" class="small">Recup. mín.: 3000 ms</text>
+  <text x="1150" y="362" class="small">Retorno mecánico libre</text>
+  <path d="M1085 294 H1135" class="pwr"/>
+  <path d="M1085 344 H1135" class="pwr"/>
+
+  <!-- LED RGB cátodo común -->
+  <text x="820" y="452" class="hdr">LED RGB de cátodo común (220 Ω por canal)</text>
+  <path d="M670 473 H745 l6 -7 8 14 8 -14 8 14 8 -14 6 7 H870" class="wire"/>
+  <path d="M670 528 H745 l6 -7 8 14 8 -14 8 14 8 -14 6 7 H870" class="wire"/>
+  <path d="M670 583 H745 l6 -7 8 14 8 -14 8 14 8 -14 6 7 H870" class="wire"/>
+  <text x="752" y="460" class="small">220 Ω</text>
+  <text x="752" y="515" class="small">220 Ω</text>
+  <text x="752" y="570" class="small">220 Ω</text>
+
+  <!-- Símbolos diodo LED -->
+  <path d="M870 460 V486 L895 473 Z M897 458 V488 M897 473 H1015" class="symbol"/>
+  <path d="M870 515 V541 L895 528 Z M897 513 V543 M897 528 H1015" class="symbol"/>
+  <path d="M870 570 V596 L895 583 Z M897 568 V598 M897 583 H1015" class="symbol"/>
+  <text x="915" y="465" class="small">Ánodo Rojo</text>
+  <text x="915" y="520" class="small">Ánodo Verde</text>
+  <text x="915" y="575" class="small">Ánodo Azul</text>
+
+  <path d="M1015 473 V675" class="gnd"/>
+  <circle cx="1015" cy="528" r="4" fill="#2f3a3d"/>
+  <circle cx="1015" cy="583" r="4" fill="#2f3a3d"/>
+  <text x="1028" y="610" class="small">Cátodo común a GND</text>
+
+  <!-- Bus GND común en estrella -->
+  <path d="M150 275 V675 H1015" class="gnd"/>
+  <path d="M150 500 H150" class="gnd"/>
+  <circle cx="150" cy="500" r="4" fill="#2f3a3d"/>
+  <circle cx="535" cy="675" r="4" fill="#2f3a3d"/>
+  <path d="M950 422 V675" class="gnd"/>
+  <circle cx="950" cy="675" r="4" fill="#2f3a3d"/>
+  <path d="M1070 202 V675 H1015" class="gnd"/>
+  <circle cx="1015" cy="675" r="4" fill="#2f3a3d"/>
+  <text x="415" y="694" class="pin">Distribuidor estrella de GND común (adaptador −, LM2596 IN−/OUT−, L298N GND, ESP32 GND, sensores, RGB)</text>
+
+  <!-- Notas de seguridad y estado de verificación -->
+  <rect x="30" y="715" width="1260" height="128" rx="6" class="warn"/>
+  <text x="46" y="739" class="note" style="font-weight:bold">Condiciones de seguridad y estado de verificación física (ver docs/proyecto-final/conexiones-circuito.md y motor-dc.md):</text>
+  <text x="46" y="762" class="note">1. Implementado en firmware: GPIO18/19/25 (DcMotor.h, kPulseMs=500, kRecoveryMs=3000), GPIO27 (PIR), GPIO26 (INPUT_PULLUP), GPIO21/22/23 (PWM RGB).</text>
+  <text x="46" y="783" class="note">2. ENA directo a GPIO18 (sin jumper ENA ni resistencia 10 kΩ): sin polarización externa no se garantiza ENA bajo antes de begin() ni en reset. Energizar potencia solo tras iniciar ESP32.</text>
+  <text x="46" y="804" class="note">3. Pendiente de medición física: origen de 5 V lógicos y jumper 5V-EN del L298N ZX-040, salida exacta del LM2596 y tensión/corriente reales del motor RF-510-18280 bajo carga.</text>
+  <text x="46" y="825" class="note">4. Nunca unir el 5 V USB del ESP32 con fuentes externas de 5 V. No conectar el motor a GND común (solo entre OUT1 y OUT2). Verificar que PIR/XKC no excedan 3,3 V.</text>
+</svg>

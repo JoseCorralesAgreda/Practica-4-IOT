@@ -5,7 +5,7 @@
 // Sin polarización externa no se garantiza ENA bajo antes de begin()/en reset.
 class DcMotor {
  public:
-  static constexpr uint32_t kPulseMs = 1500;  // Calibrar en hardware.
+  static constexpr uint32_t kPulseMs = 500;  // Valor inicial de diseño; calibrar en hardware.
   static constexpr uint32_t kRecoveryMs = 3000;
   void begin();
   bool start();

@@ -61,6 +61,8 @@ static void exercise(uint32_t start) {
 }
 
 int main() {
+  assert(DcMotor::kPulseMs == 500);
+  assert(DcMotor::kRecoveryMs == 3000);
   exercise(0);
   exercise(UINT32_MAX - 3100);  // Desbordamiento durante el pulso.
   exercise(UINT32_MAX - 3600);  // Desbordamiento durante recuperación.
